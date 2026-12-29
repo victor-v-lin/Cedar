@@ -1,2123 +1,1252 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta id="metaThemeColor" name="theme-color" content="#0D0D0F" />
-  <title>Selah Stories — 51 One-Page Bible Guides</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Selah" />
+  <title>Selah</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap"
+    rel="stylesheet"
+  />
   <style>
     :root {
-      --bg: #0D0D0F;
-      --surface: #16161A;
-      --surface-2: #1E1E24;
-      --text: #F5F4F0;
-      --text-muted: #A1A1AA;
-      --border: rgba(255, 255, 255, 0.09);
-      --accent: #E5B85C;
-      --accent-soft: rgba(229, 184, 92, 0.14);
-      --accent-border: rgba(229, 184, 92, 0.35);
-      --success: #4ADE80;
-      --success-soft: rgba(74, 222, 128, 0.14);
-      --danger: #F87171;
-      --nav-bg: rgba(13, 13, 15, 0.86);
-      --shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
-    }
-
-    html.light {
-      --bg: #FAF9F6;
-      --surface: #FFFFFF;
-      --surface-2: #F3F1EC;
-      --text: #16161A;
-      --text-muted: #5C5B63;
-      --border: rgba(22, 22, 26, 0.1);
-      --accent: #A97516;
-      --accent-soft: rgba(169, 117, 22, 0.1);
-      --accent-border: rgba(169, 117, 22, 0.3);
-      --success: #15803D;
-      --success-soft: rgba(21, 128, 61, 0.12);
-      --danger: #DC2626;
-      --nav-bg: rgba(250, 249, 246, 0.88);
-      --shadow: 0 14px 36px rgba(22, 22, 26, 0.08);
-    }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      min-height: 100dvh;
-      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 92px);
-      transition: background-color 0.2s ease, color 0.2s ease;
-    }
-
-    /* Header */
-    .app-header {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      background: var(--nav-bg);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border-bottom: 1px solid var(--border);
-      padding: calc(env(safe-area-inset-top, 0px) + 12px) 18px 12px;
-    }
-
-    .header-inner {
-      max-width: 560px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .brand-title {
-      font-family: 'Cormorant Garamond', Georgia, serif;
-      font-size: 25px;
-      font-weight: 700;
-      line-height: 1;
-      letter-spacing: 0.2px;
-    }
-
-    .brand-sub {
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .trans-toggle {
-      display: inline-flex;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 2px;
-    }
-
-    .trans-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      font-size: 11px;
-      font-weight: 700;
-      padding: 5px 9px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-
-    .trans-btn.active {
-      background: var(--accent);
-      color: #0D0D0F;
-    }
-
-    html.light .trans-btn.active {
-      color: #FFFFFF;
-    }
-
-    .icon-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-
-    /* Main */
-    .main {
-      max-width: 560px;
-      margin: 0 auto;
-      padding: 16px 18px 0;
-    }
-
-    .view {
-      display: none;
-    }
-
-    .view.active {
-      display: block;
-    }
-
-    .deck-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-bottom: 10px;
-    }
-
-    .swipe-hint {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 11px;
-    }
-
-    .card-stage {
-      perspective: 1200px;
-    }
-
-    .story-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      padding: 22px 20px;
-      box-shadow: var(--shadow);
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
-      touch-action: pan-y;
-    }
-
-    .story-card.dragging {
-      transition: none;
-    }
-
-    .card-top-badges {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-    }
-
-    .badge-group {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .pill {
-      font-size: 10.5px;
-      font-weight: 700;
-      letter-spacing: 0.4px;
-      text-transform: uppercase;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      border: 1px solid var(--accent-border);
-    }
-
-    .pill-muted {
-      background: var(--surface-2);
-      color: var(--text-muted);
-      border-color: var(--border);
-    }
-
-    .story-title {
-      font-family: 'Cormorant Garamond', Georgia, serif;
-      font-size: 36px;
-      font-weight: 700;
-      line-height: 1.04;
-      margin: 0 0 4px;
-    }
-
-    .story-ref {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--accent);
-      margin-bottom: 16px;
-    }
-
-    .anchor-box {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--accent);
-      border-radius: 16px;
-      padding: 14px 16px;
-      margin-bottom: 16px;
-    }
-
-    .anchor-label-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-
-    .anchor-label {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.6px;
-      text-transform: uppercase;
-      color: var(--text-muted);
-    }
-
-    .inline-trans-toggle {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--accent);
-      font-size: 10.5px;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-
-    .anchor-text {
-      font-family: 'Cormorant Garamond', Georgia, serif;
-      font-style: italic;
-      font-size: 21px;
-      line-height: 1.32;
-      margin: 0 0 6px;
-    }
-
-    .anchor-ref {
-      font-size: 11.5px;
-      font-weight: 600;
-      color: var(--text-muted);
-    }
-
-    .facts-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 9px;
-      margin-bottom: 18px;
-    }
-
-    .fact-cell {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 11px 12px;
-    }
-
-    .fact-label {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.7px;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin-bottom: 3px;
-    }
-
-    .fact-val {
-      font-size: 12.5px;
-      line-height: 1.42;
-    }
-
-    .section-block {
-      margin-bottom: 16px;
-    }
-
-    .section-label {
-      font-size: 10.5px;
-      font-weight: 700;
-      letter-spacing: 0.7px;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      margin-bottom: 9px;
-    }
-
-    .arc-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .arc-item {
-      display: flex;
-      gap: 10px;
-      align-items: flex-start;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 11px 12px;
-    }
-
-    .arc-num {
-      width: 22px;
-      height: 22px;
-      flex-shrink: 0;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-size: 11px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      margin-top: 1px;
-    }
-
-    .arc-body {
-      font-size: 13px;
-      line-height: 1.45;
-    }
-
-    .arc-title {
-      font-weight: 700;
-    }
-
-    .accordion {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      margin-bottom: 16px;
-      overflow: hidden;
-    }
-
-    .accordion-btn {
-      width: 100%;
-      border: none;
-      background: transparent;
-      color: var(--text);
-      padding: 13px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .accordion-content {
-      display: none;
-      padding: 0 14px 14px;
-      border-top: 1px solid var(--border);
-    }
-
-    .accordion.open .accordion-content {
-      display: block;
-    }
-
-    .accordion.open .chev {
-      transform: rotate(180deg);
-    }
-
-    .chev {
-      transition: transform 0.2s ease;
-    }
-
-    .kv-item {
-      padding-top: 10px;
-      font-size: 13px;
-      line-height: 1.48;
-      color: var(--text);
-    }
-
-    .kv-ref {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--accent);
-      margin-bottom: 2px;
-    }
-
-    .takeaway-box {
-      background: var(--accent-soft);
-      border: 1px solid var(--accent-border);
-      border-radius: 16px;
-      padding: 14px 16px;
-      margin-bottom: 12px;
-    }
-
-    .takeaway-title {
-      font-size: 10.5px;
-      font-weight: 700;
-      letter-spacing: 0.7px;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin-bottom: 4px;
-    }
-
-    .takeaway-text {
-      font-size: 13.5px;
-      line-height: 1.5;
-      color: var(--text);
-    }
-
-    .fits-box {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
-      font-size: 12.5px;
-      line-height: 1.48;
-      color: var(--text-muted);
-    }
-
-    .fits-box strong {
-      color: var(--text);
-    }
-
-    .deck-controls {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      margin-top: 18px;
-    }
-
-    .ctrl-btn {
-      width: 50px;
-      height: 50px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
-      transition: all 0.16s ease;
-    }
-
-    .ctrl-btn:active {
-      transform: scale(0.92);
-    }
-
-    .ctrl-btn.primary {
-      width: 58px;
-      height: 58px;
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #0D0D0F;
-    }
-
-    html.light .ctrl-btn.primary {
-      color: #FFFFFF;
-    }
-
-    .ctrl-btn.saved-active {
-      color: var(--accent);
-      border-color: var(--accent-border);
-      background: var(--accent-soft);
-    }
-
-    .ctrl-btn.learned-active {
-      color: var(--success);
-      border-color: rgba(74, 222, 128, 0.4);
-      background: var(--success-soft);
-    }
-
-    .search-box {
-      width: 100%;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
-      color: var(--text);
-      font-size: 14px;
-      margin-bottom: 12px;
-      outline: none;
-    }
-
-    .search-box:focus {
-      border-color: var(--accent);
-    }
-
-    .filter-row {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      margin-bottom: 16px;
-      scrollbar-width: none;
-    }
-
-    .filter-row::-webkit-scrollbar {
-      display: none;
-    }
-
-    .filter-chip {
-      flex-shrink: 0;
-      padding: 7px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text-muted);
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .filter-chip.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #0D0D0F;
-    }
-
-    html.light .filter-chip.active {
-      color: #FFFFFF;
-    }
-
-    .group-heading {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.7px;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      margin: 16px 0 8px;
-    }
-
-    .story-row {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px 16px;
-      margin-bottom: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      cursor: pointer;
-      transition: border-color 0.15s ease;
-    }
-
-    .story-row:hover {
-      border-color: var(--accent-border);
-    }
-
-    .row-title {
-      font-family: 'Cormorant Garamond', Georgia, serif;
-      font-size: 21px;
-      font-weight: 700;
-      line-height: 1.1;
-      color: var(--text);
-    }
-
-    .row-sub {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-top: 3px;
-    }
-
-    .row-icons {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .status-dot {
-      width: 22px;
-      height: 22px;
-      border-radius: 999px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 11px;
-    }
-
-    .status-dot.learned {
-      background: var(--success-soft);
-      color: var(--success);
-    }
-
-    .status-dot.saved {
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-
-    .progress-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 20px;
-      margin-bottom: 18px;
-    }
-
-    .progress-top {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      margin-bottom: 10px;
-    }
-
-    .progress-big {
-      font-family: 'Cormorant Garamond', Georgia, serif;
-      font-size: 32px;
-      font-weight: 700;
-    }
-
-    .progress-pct {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--accent);
-    }
-
-    .progress-track {
-      width: 100%;
-      height: 8px;
-      background: var(--surface-2);
-      border-radius: 999px;
-      overflow: hidden;
-      margin-bottom: 14px;
-    }
-
-    .progress-fill {
-      height: 100%;
-      background: var(--accent);
-      border-radius: 999px;
-      transition: width 0.3s ease;
-    }
-
-    .reset-btn {
-      width: 100%;
-      padding: 10px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text-muted);
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .reset-btn.confirm {
-      border-color: var(--danger);
-      color: var(--danger);
-      background: rgba(248, 113, 113, 0.1);
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 36px 20px;
-      color: var(--text-muted);
-      font-size: 14px;
-      background: var(--surface);
-      border: 1px dashed var(--border);
-      border-radius: 16px;
-    }
-
-    .bottom-nav {
+      --bg: #0c0b0a;
+      --surface: #161513;
+      --surface-elevated: #201e1b;
+      --border: rgba(255, 248, 236, 0.08);
+      --border-strong: rgba(255, 248, 236, 0.17);
+      --text: #f4f0e8;
+      --text-secondary: #a89f91;
+      --text-muted: #736c62;
+      --accent: #d19e6a;
+      --accent-soft: rgba(209, 158, 106, 0.15);
+      --accent-text: #0c0b0a;
+      --sage: #8da88c;
+      --sage-soft: rgba(141, 168, 140, 0.16);
+      --danger: #d97c74;
+      --danger-soft: rgba(217, 124, 116, 0.14);
+      --glass-bg: rgba(18, 17, 15, 0.88);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-serif: "Lora", Georgia, serif;
+    }
+
+    [data-theme="light"] {
+      --bg: #f5f2ed;
+      --surface: #ffffff;
+      --surface-elevated: #eeeae3;
+      --border: rgba(24, 22, 19, 0.08);
+      --border-strong: rgba(24, 22, 19, 0.16);
+      --text: #1b1917;
+      --text-secondary: #5f5950;
+      --text-muted: #8c857b;
+      --accent: #916237;
+      --accent-soft: rgba(145, 98, 55, 0.12);
+      --accent-text: #ffffff;
+      --sage: #517051;
+      --sage-soft: rgba(81, 112, 81, 0.12);
+      --danger: #b54d45;
+      --danger-soft: rgba(181, 77, 69, 0.1);
+      --glass-bg: rgba(255, 255, 255, 0.9);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: var(--font-sans); min-height: 100dvh; }
+    body { display: flex; justify-content: center; }
+
+    .app-shell { width: 100%; max-width: 460px; min-height: 100dvh; display: flex; flex-direction: column; padding-bottom: calc(108px + env(safe-area-inset-bottom)); }
+    .header { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; padding: calc(14px + env(safe-area-inset-top)) 20px 12px; background: var(--glass-bg); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-bottom: 1px solid var(--border); }
+    .brand-title { font-family: var(--font-serif); font-size: 22px; font-weight: 500; letter-spacing: -0.02em; }
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+
+    .icon-btn { position: relative; width: 36px; height: 36px; border-radius: 999px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-secondary); display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; overflow: hidden; }
+    .icon-btn img { width: 100%; height: 100%; object-fit: cover; }
+    .icon-btn svg { width: 18px; height: 18px; stroke-width: 2; }
+    .add-btn { height: 36px; padding: 0 14px; border-radius: 999px; border: none; background: var(--accent); color: var(--accent-text); font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; }
+
+    .demo-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 14px; border-radius: var(--radius-md);
+      background: var(--accent-soft); border: 1px solid var(--border-strong);
+      font-size: 12.5px; color: var(--text);
+    }
+
+    .main { flex: 1; padding: 18px 18px 28px; display: flex; flex-direction: column; gap: 18px; }
+    .top-meta { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+    .greeting { font-family: var(--font-serif); font-size: 23px; font-weight: 500; margin: 0; }
+    .date-label { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .metric-pill { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 10px 12px; text-align: center; }
+    .metric-val { font-size: 16px; font-weight: 700; color: var(--text); }
+    .metric-lbl { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip { background: var(--surface); border: 1px solid var(--border); color: var(--text-secondary); border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 500; white-space: nowrap; cursor: pointer; }
+    .chip.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+
+    .focus-card { background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); padding: 20px; display: flex; flex-direction: column; gap: 13px; }
+    .focus-card.urgent { border-color: var(--accent); }
+    .card-author { display: flex; align-items: center; gap: 11px; }
+    .avatar { width: 38px; height: 38px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 12.5px; font-weight: 700; flex-shrink: 0; }
+    .author-name { font-size: 14px; font-weight: 600; }
+    .author-date { font-size: 11.5px; color: var(--text-muted); }
+
+    .pill { margin-left: auto; font-size: 11px; font-weight: 600; color: var(--accent); background: var(--accent-soft); padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+    .pill.answered { color: var(--sage); background: var(--sage-soft); }
+    .pill.prayed { color: var(--text-secondary); background: var(--surface-elevated); border: 1px solid var(--border); }
+
+    .focus-title { font-family: var(--font-serif); font-size: 20px; font-weight: 500; line-height: 1.35; margin: 0; }
+    .focus-body { font-size: 14.5px; line-height: 1.6; color: var(--text-secondary); margin: 0; }
+    .private-note { font-size: 12.5px; color: var(--text-secondary); padding: 9px 12px; border-radius: var(--radius-sm); background: var(--surface-elevated); border-left: 2px solid var(--accent); }
+    .card-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 8px; border-top: 1px solid var(--border); font-size: 12px; color: var(--text-muted); }
+    .link-btn { background: none; border: none; color: var(--accent); font-size: 12px; font-weight: 600; cursor: pointer; padding: 0; }
+    .actions-row { display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; }
+
+    .btn { border: none; border-radius: var(--radius-md); padding: 13px 14px; font-family: var(--font-sans); font-size: 14.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; transition: transform 0.08s ease; }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--accent); color: var(--accent-text); }
+    .btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border-strong); }
+    .btn-ghost { background: transparent; color: var(--text-secondary); border: 1px solid var(--border); }
+    .btn-sm { padding: 7px 12px; font-size: 12px; border-radius: var(--radius-sm); white-space: nowrap; }
+
+    .section-head { display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 10px; }
+    .section-link { background: none; border: none; color: var(--accent); font-size: 11.5px; font-weight: 600; cursor: pointer; padding: 0; }
+    .stack { display: flex; flex-direction: column; gap: 10px; }
+
+    .habit-item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: var(--radius-md); background: var(--surface); border: 1px solid var(--border); cursor: pointer; }
+    .habit-box { width: 20px; height: 20px; border-radius: 999px; border: 1.5px solid var(--border-strong); display: flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0; }
+    .habit-item.done .habit-box { background: var(--sage); border-color: var(--sage); color: #0c0b0a; }
+    .habit-item.done .habit-name { color: var(--text-muted); text-decoration: line-through; }
+    .habit-name { font-size: 13.5px; font-weight: 500; }
+    .dots { display: flex; gap: 4px; margin-top: 5px; }
+    .dot { width: 5px; height: 5px; border-radius: 999px; background: var(--border-strong); }
+    .dot.on { background: var(--sage); }
+
+    .row-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 15px; position: relative; }
+    .row-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .row-title { font-family: var(--font-serif); font-size: 16px; font-weight: 500; margin: 0; }
+    .row-body { font-size: 13.5px; color: var(--text-secondary); line-height: 1.55; margin: 6px 0 0; white-space: pre-wrap; }
+    .row-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 10px; font-size: 11.5px; color: var(--text-muted); }
+
+    .menu-btn { background: none; border: none; color: var(--text-muted); cursor: pointer; padding: 2px 6px; font-size: 16px; }
+    .menu { position: absolute; top: 38px; right: 12px; z-index: 40; min-width: 156px; background: var(--surface-elevated); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); padding: 4px; display: flex; flex-direction: column; }
+    .menu button { background: none; border: none; color: var(--text); text-align: left; padding: 9px 10px; border-radius: 7px; font-size: 13px; cursor: pointer; }
+    .menu button:hover { background: var(--border); }
+    .menu button.danger { color: var(--danger); }
+
+    .friend-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: var(--radius-md); background: var(--surface); border: 1px solid var(--border); }
+    .friend-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; cursor: pointer; }
+
+    .comments { border-top: 1px solid var(--border); padding-top: 10px; margin-top: 10px; display: flex; flex-direction: column; gap: 7px; }
+    .comments-head { display: flex; align-items: center; justify-content: space-between; }
+    .comments-label { font-size: 10.5px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-muted); }
+    .comment { background: var(--surface-elevated); border-radius: var(--radius-sm); padding: 8px 11px; font-size: 12.5px; line-height: 1.45; border-left: 2px solid var(--accent-soft); }
+    .comment-meta { color: var(--text-muted); font-size: 11px; margin-top: 2px; }
+    .comment-form { display: flex; gap: 8px; margin-top: 2px; }
+    .quick-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .quick-chip { background: var(--surface-elevated); border: 1px solid var(--border); color: var(--text-secondary); border-radius: 999px; padding: 4px 9px; font-size: 11px; cursor: pointer; }
+    .quick-chip:hover { border-color: var(--accent); color: var(--accent); }
+
+    .input, .textarea, .select { width: 100%; background: var(--surface-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; color: var(--text); font-family: var(--font-sans); font-size: 14px; outline: none; }
+    .input:focus, .textarea:focus, .select:focus { border-color: var(--accent); }
+    .textarea { resize: vertical; min-height: 82px; line-height: 1.5; }
+    .empty { text-align: center; padding: 26px 18px; border: 1px dashed var(--border-strong); border-radius: var(--radius-lg); color: var(--text-secondary); font-size: 13.5px; }
+    .error-banner { padding: 10px 12px; border-radius: var(--radius-sm); background: var(--danger-soft); color: var(--danger); font-size: 12.5px; line-height: 1.45; }
+
+    .tab-dock {
       position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      z-index: 50;
-      background: var(--nav-bg);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border-top: 1px solid var(--border);
-      padding: 8px 16px calc(env(safe-area-inset-bottom, 0px) + 10px);
-    }
-
-    .nav-inner {
-      max-width: 560px;
-      margin: 0 auto;
+      bottom: calc(12px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 432px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
+      gap: 4px;
+      padding: 5px;
+      z-index: 30;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
     }
-
-    .nav-btn {
-      border: none;
+    .tab-btn {
       background: transparent;
-      color: var(--text-muted);
+      border: none;
+      border-radius: 999px;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 9px 6px;
+      cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
-      padding: 4px 0;
-      font-size: 10.5px;
-      font-weight: 600;
-      cursor: pointer;
+      justify-content: center;
+      gap: 4px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .tab-btn svg { width: 19px; height: 19px; stroke-width: 2; }
+    .tab-btn.active { background: var(--accent); color: var(--accent-text); }
+    .badge-dot { display: inline-block; margin-left: 3px; background: var(--danger); color: #fff; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 999px; vertical-align: middle; }
+    .tab-btn.active .badge-dot { background: var(--accent-text); color: var(--accent); }
+
+    .overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.58); z-index: 60; display: flex; align-items: flex-end; justify-content: center; }
+    .sheet { width: 100%; max-width: 460px; max-height: 86dvh; overflow-y: auto; background: var(--surface); border-top-left-radius: 22px; border-top-right-radius: 22px; border: 1px solid var(--border-strong); border-bottom: none; padding: 16px 20px calc(26px + env(safe-area-inset-bottom)); }
+    .handle { width: 34px; height: 4px; border-radius: 999px; background: var(--border-strong); margin: 0 auto 14px; }
+    .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .sheet-title { font-family: var(--font-serif); font-size: 19px; font-weight: 500; margin: 0; }
+    .field { margin-bottom: 12px; }
+    .label { display: block; font-size: 11.5px; color: var(--text-muted); margin-bottom: 5px; }
+    .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; border-radius: var(--radius-sm); background: var(--surface-elevated); margin-bottom: 10px; font-size: 13.5px; }
+
+    .account-disclaimer {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: var(--text-muted);
+      text-align: center;
     }
 
-    .nav-btn.active {
-      color: var(--accent);
-    }
-
-    .toast {
-      position: fixed;
-      top: calc(env(safe-area-inset-top, 0px) + 74px);
-      left: 50%;
-      transform: translateX(-50%) translateY(-10px);
-      background: var(--surface);
-      border: 1px solid var(--accent-border);
-      color: var(--text);
-      padding: 8px 16px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.2s ease;
-      z-index: 60;
-      box-shadow: var(--shadow);
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
+    .toast { position: fixed; bottom: calc(92px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); z-index: 80; background: var(--surface-elevated); border: 1px solid var(--border-strong); color: var(--text); padding: 9px 15px; border-radius: 999px; font-size: 12.5px; max-width: 90%; text-align: center; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35); }
   </style>
 </head>
 <body>
+  <div id="app" class="app-shell"></div>
 
-  <header class="app-header">
-    <div class="header-inner">
-      <div class="brand">
-        <div class="brand-title">Selah Stories</div>
-        <div class="brand-sub">51 One-Page Bible Guides</div>
-      </div>
-      <div class="header-actions">
-        <div class="trans-toggle" role="group" aria-label="Translation Toggle">
-          <button class="trans-btn active" id="globalEsvBtn" onclick="setTranslation('esv')">ESV*</button>
-          <button class="trans-btn" id="globalNivBtn" onclick="setTranslation('niv')">NIV*</button>
-        </div>
-        <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" aria-label="Toggle Light/Dark Mode" title="Toggle Theme">
-          <svg id="themeIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
-        </button>
-      </div>
-    </div>
-  </header>
+  <script type="module">
+    const firebaseConfig = {
+      apiKey: "AIzaSyD_CiPknKkEIpnDzDlQUPzX5N9OeJQyClY",
+      authDomain: "vlin-630d0.firebaseapp.com",
+      projectId: "vlin-630d0",
+      storageBucket: "vlin-630d0.firebasestorage.app",
+      messagingSenderId: "601965684490",
+      appId: "1:601965684490:web:578136065f6495259ebcf3",
+      measurementId: "G-5VPMC14341"
+    };
 
-  <div class="toast" id="toast"></div>
+    const STORAGE_KEY = "selah_live_v5";
+    const THEME_KEY = "selah_theme";
+    const CATEGORIES = ["All", "Health", "Family", "Guidance", "Work", "Gratitude", "Peace"];
+    const PRAYER_CATEGORIES = CATEGORIES.slice(1);
+    const QUICK_ENCOURAGEMENTS = ["Praying right now", "Standing with you", "Checking in today"];
 
-  <main class="main">
-    <section id="view-discover" class="view active">
-      <div class="deck-meta">
-        <span id="deckCounter">Story 1 of 51</span>
-        <span class="swipe-hint">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-          Swipe or shuffle
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-        </span>
-      </div>
+    const todayKey = () => {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    };
+    const last7DayKeys = () => Array.from({ length: 7 }, (_, i) => {
+      const d = new Date();
+      d.setDate(d.getDate() - (6 - i));
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    });
+    const greeting = () => {
+      const h = new Date().getHours();
+      return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+    };
+    const dateLabel = () => new Date().toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+    const fmtTime = (ts) => {
+      if (!ts) return "";
+      const diffMin = Math.floor((Date.now() - ts) / 60000);
+      if (diffMin < 1) return "Just now";
+      if (diffMin < 60) return `${diffMin}m ago`;
+      const diffHr = Math.floor(diffMin / 60);
+      if (diffHr < 24) return `${diffHr}h ago`;
+      return new Date(ts).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+    };
 
-      <div class="card-stage" id="cardStage">
-        <article class="story-card" id="storyCard"></article>
-      </div>
-
-      <div class="deck-controls">
-        <button class="ctrl-btn" onclick="prevStory()" aria-label="Previous Story" title="Previous">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
-        </button>
-        <button class="ctrl-btn" id="saveBtn" onclick="toggleSaveCurrent()" aria-label="Bookmark Story" title="Save">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-        </button>
-        <button class="ctrl-btn primary" onclick="shuffleStory()" aria-label="Random Story" title="Shuffle">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
-        </button>
-        <button class="ctrl-btn" id="learnBtn" onclick="toggleLearnCurrent()" aria-label="Mark Learned" title="Mark Learned">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-        </button>
-      </div>
-      <p style="text-align:center;font-size:10.5px;color:var(--text-muted);margin-top:16px;">*Verses are faithful original paraphrases styled after ESV and NIV cadence for study.</p>
-    </section>
-
-    <section id="view-library" class="view">
-      <input type="search" id="searchInput" class="search-box" placeholder="Search stories, people, or books..." oninput="renderLibrary()" />
-      <div class="filter-row">
-        <button class="filter-chip active" data-filter="all" onclick="setFilter('all', this)">All (51)</button>
-        <button class="filter-chip" data-filter="OT" onclick="setFilter('OT', this)">Old Testament (30)</button>
-        <button class="filter-chip" data-filter="NT" onclick="setFilter('NT', this)">New Testament (21)</button>
-        <button class="filter-chip" data-filter="unlearned" onclick="setFilter('unlearned', this)">Unlearned</button>
-      </div>
-      <div id="libraryList"></div>
-    </section>
-
-    <section id="view-saved" class="view">
-      <div class="progress-card">
-        <div class="progress-top">
-          <div>
-            <div style="font-size:11px;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;color:var(--text-muted);">Learning Progress</div>
-            <div class="progress-big" id="progressLabel">0 / 51</div>
-          </div>
-          <div class="progress-pct" id="progressPct">0% Complete</div>
-        </div>
-        <div class="progress-track">
-          <div class="progress-fill" id="progressFill" style="width:0%"></div>
-        </div>
-        <button class="reset-btn" id="resetBtn" onclick="handleReset()">Reset All Progress & Bookmarks</button>
-      </div>
-      <div class="group-heading" style="margin-top:4px;">Bookmarked Stories</div>
-      <div id="savedList"></div>
-    </section>
-  </main>
-
-  <nav class="bottom-nav">
-    <div class="nav-inner">
-      <button class="nav-btn active" data-tab="discover" onclick="switchTab('discover')">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 10h8M8 14h5"/></svg>
-        Discover
-      </button>
-      <button class="nav-btn" data-tab="library" onclick="switchTab('library')">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-        Library
-      </button>
-      <button class="nav-btn" data-tab="saved" onclick="switchTab('saved')">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-        Saved
-      </button>
-    </div>
-  </nav>
-
-  <script>
-    const STORIES = [
-      // === OLD TESTAMENT (30) ===
+    const DEMO_FRIENDS = [
+      { uid: "demo_f1", displayName: "Hannah Brooks", email: "hannah@example.com" },
+      { uid: "demo_f2", displayName: "Daniel Kim", email: "daniel@example.com" },
+      { uid: "demo_f3", displayName: "Miriam Alvarez", email: "miriam@example.com" }
+    ];
+    let demoFriendPrayers = [
       {
-        id: "ot-01", testament: "OT", era: "Creation", title: "Creation of the World", ref: "Genesis 1–2",
-        who: "God, Adam, Eve", what: "God speaks the universe into order and forms humanity in His image.", when: "Beginning of time", why: "To reveal God as purposeful Creator and humanity as His beloved caretakers.",
-        anchorRef: "Genesis 1:1",
-        esv: "At the very beginning, God formed the skies above and the earth beneath.",
-        niv: "When everything began, God brought the heavens and the earth into being.",
-        arc: [
-          ["Light & Order", "Over six days, God separates light from darkness, land from sea, and fills the earth with life."],
-          ["Image Bearers", "God shapes humanity from the dust and breathes life into them, declaring creation very good."],
-          ["Sabbath Rest", "On the seventh day God rests, establishing a rhythm of worship and renewal."]
-        ],
-        keyVerses: [
-          ["Genesis 1:27", "God formed humanity to reflect His own likeness, creating both male and female."],
-          ["Genesis 1:31", "God looked over all He had made and saw that it was completely good."]
-        ],
-        takeaway: "The world is not an accident; you are intentionally crafted to reflect God's character.",
-        fits: "Opens the entire biblical story with God's original design of harmony before sin entered."
+        id: "demo_p1",
+        authorUid: "demo_f1",
+        authorName: "Hannah Brooks",
+        authorEmail: "hannah@example.com",
+        title: "Peace ahead of mom's surgery",
+        details: "Early Thursday morning. Praying for steady hands and calm hearts.",
+        category: "Health",
+        status: "active",
+        urgent: true,
+        amenCount: 4,
+        createdAt: Date.now() - 2 * 3600000,
+        comments: [
+          { author: "Daniel Kim", text: "Praying with you both this week.", createdAt: Date.now() - 3600000 }
+        ]
       },
       {
-        id: "ot-02", testament: "OT", era: "Primeval", title: "The Fall in Eden", ref: "Genesis 3",
-        who: "Adam, Eve, the Serpent, God", what: "Humanity distrusts God and eats the forbidden fruit.", when: "Shortly after Creation", why: "To explain how sin, shame, and brokenness entered a good world.",
-        anchorRef: "Genesis 3:15",
-        esv: "I will place lasting conflict between you and the woman; her descendant will crush your head while you strike his heel.",
-        niv: "Hostility will stand between you and the woman; her offspring will strike your head, and you will wound his heel.",
-        arc: [
-          ["Doubt Planted", "The serpent questions God's goodness, convincing Eve that God is withholding wisdom."],
-          ["Hiding in Shame", "After eating, Adam and Eve feel exposed, stitch coverings, and hide from God's voice."],
-          ["Mercy in Exile", "God pronounces consequences yet clothes them in animal skins and promises a future Rescuer."]
-        ],
-        keyVerses: [
-          ["Genesis 3:9", "The Lord called out to the man, asking gently where he was hiding."],
-          ["Genesis 3:21", "God crafted garments of skin for Adam and his wife to cover them."]
-        ],
-        takeaway: "Even when we hide in shame, God pursues us first with both truth and covering grace.",
-        fits: "Genesis 3:15 is the first whisper of the Gospel, launching the search for a Savior."
+        id: "demo_p2",
+        authorUid: "demo_f2",
+        authorName: "Daniel Kim",
+        authorEmail: "daniel@example.com",
+        title: "Clarity on the job transition",
+        details: "Weighing staying local versus moving closer to family.",
+        category: "Guidance",
+        status: "active",
+        urgent: false,
+        amenCount: 3,
+        createdAt: Date.now() - 5 * 3600000,
+        comments: []
       },
       {
-        id: "ot-03", testament: "OT", era: "Primeval", title: "Cain and Abel", ref: "Genesis 4:1–16",
-        who: "Cain, Abel, God", what: "Cain murders his brother Abel out of jealousy over rejected worship.", when: "First generation outside Eden", why: "To show how unchecked envy and anger quickly lead to sin.",
-        anchorRef: "Genesis 4:9",
-        esv: "The Lord asked Cain where his brother was; Cain replied, 'I do not know—am I responsible for guarding my brother?'",
-        niv: "When God asked about Abel, Cain answered, 'I have no idea. Is it my job to look after my brother?'",
-        arc: [
-          ["Two Offerings", "Abel brings the choicest firstborn of his flock while Cain offers an ordinary portion of crops."],
-          ["A Warning Ignored", "God warns Cain that sin crouches at his door, urging him to master his anger."],
-          ["Exile & Protection", "Cain kills Abel in the field; banished to wander, he still receives a protective mark from God."]
-        ],
-        keyVerses: [
-          ["Genesis 4:7", "Do what is right and you will be welcomed; otherwise sin waits at your door wanting to rule you."]
-        ],
-        takeaway: "God cares about the posture of our hearts—not just the outward rituals we bring Him.",
-        fits: "Illustrates how quickly sin spreads from one generation to the next without repentance."
-      },
-      {
-        id: "ot-04", testament: "OT", era: "Primeval", title: "Noah's Ark & The Flood", ref: "Genesis 6–9",
-        who: "Noah, his family, God", what: "A global flood judges widespread violence while Noah's ark preserves life.", when: "Early human history", why: "To demonstrate both God's holiness against evil and His covenant mercy.",
-        anchorRef: "Genesis 9:13",
-        esv: "I have set my bow among the clouds as a lasting sign of the promise between me and the earth.",
-        niv: "My rainbow in the clouds will stand as a permanent reminder of my covenant with all creation.",
-        arc: [
-          ["Obedient Builder", "Amid widespread corruption, Noah faithfully constructs a massive ark over many years."],
-          ["Storm & Deliverance", "Rain pours for forty days, lifting the ark safely above the rising waters."],
-          ["The Rainbow Covenant", "Once dry ground returns, God promises never again to destroy the earth by flood."]
-        ],
-        keyVerses: [
-          ["Genesis 6:8", "Noah, however, found deep favor and grace in the sight of the Lord."],
-          ["Genesis 8:1", "God remembered Noah and every creature sheltered with him inside the ark."]
-        ],
-        takeaway: "God provides a way of rescue for those who trust Him even when culture mocks obedience.",
-        fits: "Establishes God's covenant faithfulness to preserve humanity so His redemption plan can continue."
-      },
-      {
-        id: "ot-05", testament: "OT", era: "Primeval", title: "The Tower of Babel", ref: "Genesis 11:1–9",
-        who: "Post-flood humanity, God", what: "People build a sky-reaching tower for their own fame; God confuses their language.", when: "Before Abraham", why: "To confront human pride and scatter nations across the earth.",
-        anchorRef: "Genesis 11:4",
-        esv: "Let us build ourselves a city and a tower reaching the sky, so we can make a famous name and avoid being scattered.",
-        niv: "Come, let us construct a city with a tower touching the heavens to win renown and stay together.",
-        arc: [
-          ["United in Pride", "Speaking one language, people settle on a plain seeking self-glory rather than filling the earth."],
-          ["God Comes Down", "Ironically, the towering monument is so small that God must stoop down to inspect it."],
-          ["Languages Scattered", "God confuses their speech, dispersing them into diverse nations across the globe."]
-        ],
-        keyVerses: [
-          ["Genesis 11:9", "That place became known as Babel because there God mixed up human speech."]
-        ],
-        takeaway: "Attempts to build our own kingdoms apart from God always end in confusion.",
-        fits: "Sets the stage directly before Genesis 12, where God chooses one family to bless all scattered nations."
-      },
-      {
-        id: "ot-06", testament: "OT", era: "Patriarchs", title: "The Call of Abraham", ref: "Genesis 12:1–9",
-        who: "Abram (Abraham), Sarai (Sarah), God", what: "God commands Abram to leave home for an unknown land with a massive promise.", when: "c. 2000 BC", why: "To launch a chosen family through whom every nation will be blessed.",
-        anchorRef: "Genesis 12:2",
-        esv: "I will make a great nation from you, bless you abundantly, and make your name honored so you become a blessing.",
-        niv: "From you I will raise a mighty nation; I will bless you and through you bring blessing to others.",
-        arc: [
-          ["Leave the Familiar", "At 75, Abram is asked to leave country, clan, and comfort without seeing the map."],
-          ["Threefold Promise", "God pledges land, countless descendants, and worldwide blessing."],
-          ["Altars Along the Way", "Abram obeys in faith, building altars wherever God leads him in Canaan."]
-        ],
-        keyVerses: [
-          ["Genesis 12:3", "Every family across the entire earth will be blessed through your line."]
-        ],
-        takeaway: "Faith means saying yes to God's direction even when you can only see the next step.",
-        fits: "Begins the redemptive storyline of Israel that ultimately culminates in Jesus."
-      },
-      {
-        id: "ot-07", testament: "OT", era: "Patriarchs", title: "Sodom & Gomorrah", ref: "Genesis 18:16–19:29",
-        who: "Abraham, Lot, Lot's wife, two angels", what: "God judges wicked cities while rescuing Lot's family before destruction falls.", when: "c. 2000 BC", why: "To reveal God's justice, Abraham's intercession, and the peril of looking back.",
-        anchorRef: "Genesis 18:25",
-        esv: "Will the Judge of the entire earth not do what is completely right and fair?",
-        niv: "Surely the righteous Judge over all the earth will always act with justice!",
-        arc: [
-          ["Bold Intercession", "Abraham pleads with God to spare the city if even ten righteous people live there."],
-          ["Urgent Rescue", "Angels pull Lot, his wife, and daughters out before fire and sulfur fall."],
-          ["Looking Back", "Lot's wife glances longingly at the doomed city and turns into a pillar of salt."]
-        ],
-        keyVerses: [
-          ["Genesis 19:17", "Flee for your lives—do not look behind you or pause anywhere on the plain."]
-        ],
-        takeaway: "God hears compassionate intercession and rescues His people, calling us not to cling to what He is judging.",
-        fits: "Later cited by Jesus as a reminder to stay spiritually alert and unattached to temporary wealth."
-      },
-      {
-        id: "ot-08", testament: "OT", era: "Patriarchs", title: "Abraham & Isaac on Moriah", ref: "Genesis 22:1–19",
-        who: "Abraham, Isaac, God", what: "God tests Abraham's faith and provides a ram as a substitute sacrifice.", when: "c. 1980 BC", why: "To prove Abraham's trust and foreshadow God providing His own Son.",
-        anchorRef: "Genesis 22:8",
-        esv: "Abraham replied, 'My son, God Himself will supply the lamb needed for the burnt offering.'",
-        niv: "Abraham answered, 'God Himself will provide the lamb for the offering, my son.'",
-        arc: [
-          ["A Costly Test", "God asks Abraham to climb Mount Moriah with Isaac, the long-awaited son of promise."],
-          ["Trust on the Climb", "Isaac carries the wood and trusts his father as they ascend together."],
-          ["The Substitute", "An angel stops Abraham's hand and reveals a ram caught in a nearby thicket."]
-        ],
-        keyVerses: [
-          ["Genesis 22:14", "Abraham named that place 'The Lord Will Provide,' a saying remembered to this day."]
-        ],
-        takeaway: "God never demands trust without proving Himself to be the ultimate Provider.",
-        fits: "Directly foreshadows Jesus carrying the cross on the same ridge as God's provided Lamb."
-      },
-      {
-        id: "ot-09", testament: "OT", era: "Patriarchs", title: "Jacob Wrestles God", ref: "Genesis 32:22–32",
-        who: "Jacob, a mysterious divine figure", what: "Jacob wrestles through the night and receives a limp alongside a new name: Israel.", when: "c. 1900 BC", why: "To transform a schemer into a man who depends wholly on God.",
-        anchorRef: "Genesis 32:28",
-        esv: "Your name will no longer be Jacob, but Israel, because you have contended with God and with people and prevailed.",
-        niv: "From now on you are called Israel, not Jacob, for you have struggled with God and humanity and endured.",
-        arc: [
-          ["Alone in Fear", "Fearing his brother Esau's revenge, Jacob sends his family ahead and waits by the Jabbok River."],
-          ["Nightlong Struggle", "A mysterious figure wrestles Jacob until dawn, touching his hip out of joint."],
-          ["Wounded & Blessed", "Refusing to let go until blessed, Jacob walks into the sunrise limping yet renamed."]
-        ],
-        keyVerses: [
-          ["Genesis 32:26", "I refuse to release you until You speak a blessing over me."]
-        ],
-        takeaway: "Real transformation often leaves us with a limp—less self-reliant, more deeply blessed.",
-        fits: "Gives the nation of Israel its name and marks a turning point in Jacob's character."
-      },
-      {
-        id: "ot-10", testament: "OT", era: "Patriarchs", title: "Joseph's Coat & Dreams", ref: "Genesis 37",
-        who: "Joseph, Jacob, Joseph's ten older brothers", what: "Favored Joseph shares grand dreams and is sold into slavery by jealous brothers.", when: "c. 1898 BC", why: "To set up God's hidden plan to save the family from future famine.",
-        anchorRef: "Genesis 37:19–20",
-        esv: "They muttered to one another, 'Look, here comes that dreamer! Let us finish him and see what becomes of his dreams.'",
-        niv: "They sneered at him, 'Here comes the dreamer. Let us get rid of him and watch what happens to his visions.'",
-        arc: [
-          ["The Ornate Robe", "Jacob favors Joseph with an elaborate coat, sparking deep resentment among his brothers."],
-          ["Two Bold Dreams", "Joseph tells of sheaves and stars bowing to him, fueling their hostility."],
-          ["The Pit & Caravan", "Stripped of his robe, he is sold to traveling merchants heading straight for Egypt."]
-        ],
-        keyVerses: [
-          ["Genesis 37:4", "His brothers saw how deeply their father favored him and grew bitter toward him."]
-        ],
-        takeaway: "God's promises aren't canceled when jealousy or injustice sends you into a pit.",
-        fits: "Launches the dramatic Joseph saga that lands Israel in Egypt for four centuries."
-      },
-      {
-        id: "ot-11", testament: "OT", era: "Patriarchs", title: "Joseph Forgives His Brothers", ref: "Genesis 41–50",
-        who: "Joseph, Pharaoh, Jacob's sons", what: "After rising from prisoner to prime minister, Joseph rescues and forgives his brothers.", when: "c. 1885–1859 BC", why: "To prove God weaves human betrayal into a tapestry of redemption.",
-        anchorRef: "Genesis 50:20",
-        esv: "You intended to harm me, yet God reshaped that very act for good to preserve countless lives.",
-        niv: "You plotted evil against me, but God turned it around for good to save many people.",
-        arc: [
-          ["Prison to Palace", "God gives Joseph wisdom to interpret Pharaoh's famine dreams, elevating him over Egypt."],
-          ["Brothers Arrive", "Starving, his brothers unknowingly bow before Joseph to beg for grain."],
-          ["Teary Reconciliation", "Joseph reveals his identity, weeps, and provides the best land for his entire family."]
-        ],
-        keyVerses: [
-          ["Genesis 45:5", "Do not distress yourselves over selling me here; God sent me ahead to keep people alive."]
-        ],
-        takeaway: "No setback or betrayal is too broken for God to redeem for a greater purpose.",
-        fits: "Closes the Book of Genesis with a clear preview of forgiveness and providence."
-      },
-      {
-        id: "ot-12", testament: "OT", era: "Exodus", title: "Moses & The Burning Bush", ref: "Exodus 3–4",
-        who: "Moses, God", what: "God speaks from a blazing, unconsumed bush to call Moses to free Israel.", when: "c. 1446 BC", why: "To reveal God's personal name ('I AM') and heart for oppressed slaves.",
-        anchorRef: "Exodus 3:14",
-        esv: "God told Moses, 'I AM WHO I AM. Tell the Israelites that I AM has sent you to them.'",
-        niv: "God said to Moses, 'I am who I am. Say to the people that I AM has dispatched you.'",
-        arc: [
-          ["Holy Ground", "While herding sheep, Moses turns aside to inspect a bush burning without turning to ash."],
-          ["The Reluctant Leader", "Moses lists five excuses—inadequacy, obscurity, doubt, and slow speech."],
-          ["Promise of Presence", "God answers every insecurity simply by promising, 'I will certainly be with you.'"]
-        ],
-        keyVerses: [
-          ["Exodus 3:7", "I have truly seen my people's suffering in Egypt and heard their cries for rescue."]
-        ],
-        takeaway: "God doesn't recruit the most confident; He equips the willing with His own presence.",
-        fits: "Ignites the Exodus—the Old Testament's defining story of salvation."
-      },
-      {
-        id: "ot-13", testament: "OT", era: "Exodus", title: "The Ten Plagues & Passover", ref: "Exodus 7–12",
-        who: "Moses, Aaron, Pharaoh, Israelites", what: "Ten judgments confront Egypt's gods, climaxing in the Passover rescue.", when: "c. 1446 BC", why: "To break Egypt's grip and foreshadow Christ as the ultimate Passover Lamb.",
-        anchorRef: "Exodus 12:13",
-        esv: "The blood on your homes will be a mark for you; when I see it, I will pass over and spare you.",
-        niv: "The blood will mark the houses where you stay, and when I spot it, I will pass right over you.",
-        arc: [
-          ["Gods Confronted", "Rivers of blood, frogs, darkness, and hail expose the powerlessness of Egypt's idols."],
-          ["The Lamb's Blood", "Israelites smear a spotless lamb's blood on their doorposts and eat in haste."],
-          ["Midnight Freedom", "Death passes over every marked home, and Pharaoh finally releases the slaves."]
-        ],
-        keyVerses: [
-          ["Exodus 12:14", "Observe this day always as a lasting celebration honoring the Lord across generations."]
-        ],
-        takeaway: "Judgment passes over those sheltered under the blood of a spotless substitute.",
-        fits: "Jesus celebrates the Last Supper during Passover, identifying Himself as the true Lamb."
-      },
-      {
-        id: "ot-14", testament: "OT", era: "Exodus", title: "Parting the Red Sea", ref: "Exodus 14",
-        who: "Moses, Israel, Pharaoh's army, God", what: "God splits the sea so Israel walks through on dry land while Egypt's chariots drown.", when: "c. 1446 BC", why: "To prove salvation is entirely God's work when human options run dry.",
-        anchorRef: "Exodus 14:14",
-        esv: "The Lord Himself will fight on your behalf; you only need to remain calm and still.",
-        niv: "The Lord will wage this battle for you; your only task is to stay quiet and trust.",
-        arc: [
-          ["Trapped", "With the sea ahead and Pharaoh's army charging behind, Israel panics."],
-          ["Walls of Water", "Moses lifts his staff; a strong east wind splits the sea into a dry highway."],
-          ["Song of Victory", "Once Israel reaches safety, the waters rush back and swallow the pursuing army."]
-        ],
-        keyVerses: [
-          ["Exodus 14:13", "Do not panic; stand your ground and watch the rescue God delivers today."]
-        ],
-        takeaway: "When you have no way forward, God specializes in making roads through impossible seas.",
-        fits: "Becomes the Old Testament's ultimate emblem of deliverance."
-      },
-      {
-        id: "ot-15", testament: "OT", era: "Exodus", title: "The Ten Commandments", ref: "Exodus 19–20",
-        who: "God, Moses, Israel", what: "At Mount Sinai, God delivers ten foundational commands for covenant living.", when: "c. 1446 BC", why: "To show a newly freed people how to love God and love their neighbors.",
-        anchorRef: "Exodus 20:2–3",
-        esv: "I am the Lord your God who freed you from Egypt's slavery. Keep no other gods ahead of me.",
-        niv: "I am the Lord who rescued you out of bondage in Egypt. Worship no other gods before me.",
-        arc: [
-          ["Grace Before Law", "God reminds them He rescued them FIRST—obedience is a response, not a bribe."],
-          ["Vertical & Horizontal", "Commands 1–4 shape love for God; commands 5–10 protect human dignity and community."],
-          ["Thunder on Sinai", "Smoke and lightning reveal God's awesome holiness and authority."]
-        ],
-        keyVerses: [
-          ["Exodus 19:5–6", "Treasuring my covenant, you will serve as a kingdom of priests and a holy nation."]
-        ],
-        takeaway: "God's boundaries aren't cages to trap us; they are guardrails that protect freedom.",
-        fits: "Forms the moral backbone of Old Testament law later summarized by Jesus in two love commands."
-      },
-      {
-        id: "ot-16", testament: "OT", era: "Wilderness", title: "The Golden Calf", ref: "Exodus 32",
-        who: "Aaron, Moses, Israel, God", what: "Impatient for Moses, Israel melts gold to worship a calf idol.", when: "c. 1446 BC", why: "To show how quickly human hearts trade God's presence for visible substitutes.",
-        anchorRef: "Exodus 32:11",
-        esv: "Moses pleaded with the Lord, asking why His anger should burn against the people He rescued with mighty power.",
-        niv: "Moses begged God to relent and remember the nation He had delivered by His great strength.",
-        arc: [
-          ["Impatience Grows", "While Moses meets God on Sinai, the camp grows anxious and demands a tangible god."],
-          ["Tablets Shattered", "Moses descends, sees the idolatrous party, and breaks the stone tablets symbolizing the broken covenant."],
-          ["Intercession & Mercy", "Moses steps into the gap for his sinful nation, pleading for God's forgiveness."]
-        ],
-        keyVerses: [
-          ["Exodus 34:6", "The Lord is compassionate and gracious, patient, and overflowing with loyal love."]
-        ],
-        takeaway: "An idol is any good thing we reshape to control instead of trusting the living God.",
-        fits: "Prepares us to appreciate Moses as a mediator pointing forward to Jesus."
-      },
-      {
-        id: "ot-17", testament: "OT", era: "Wilderness", title: "Balaam & The Talking Donkey", ref: "Numbers 22:21–35",
-        who: "Balaam, his donkey, Angel of the Lord", what: "A greedy prophet is humbled when his donkey sees an angel and speaks aloud.", when: "c. 1406 BC", why: "To show God fiercely protects His people even when outsiders try to curse them.",
-        anchorRef: "Numbers 22:31",
-        esv: "Then the Lord opened Balaam's eyes so he finally saw the angel standing in the road with a drawn sword.",
-        niv: "God lifted the veil from Balaam's sight, revealing the armed angel blocking his path.",
-        arc: [
-          ["Hired to Curse", "A Moabite king offers Balaam handsome payment to curse the approaching Israelites."],
-          ["The Blind Prophet", "Three times Balaam's donkey swerves from an invisible angel; angry Balaam beats her."],
-          ["Unexpected Voice", "God opens the donkey's mouth to rebuke Balaam, then opens Balaam's eyes to bow in awe."]
-        ],
-        keyVerses: [
-          ["Numbers 22:35", "Go ahead with the messengers, but speak only the exact words I give you."]
-        ],
-        takeaway: "Pride blinds us to spiritual reality; God can use the humblest voice to wake us up.",
-        fits: "Highlights God's unstoppable blessing over Israel right before entering the Promised Land."
-      },
-      {
-        id: "ot-18", testament: "OT", era: "Conquest", title: "Rahab & The Spies", ref: "Joshua 2",
-        who: "Rahab, two Israelite spies", what: "A Canaanite woman hides Joshua's spies and trusts Israel's God to save her family.", when: "c. 1406 BC", why: "To prove God's grace welcomes outsiders who respond in brave faith.",
-        anchorRef: "Joshua 2:11",
-        esv: "The Lord your God alone is God in the heavens above and across the earth below.",
-        niv: "Your God truly rules both the skies above and the ground beneath.",
-        arc: [
-          ["Risky Shelter", "Rahab hides two Israelite scouts beneath flax stalks on her rooftop in Jericho."],
-          ["Confession of Faith", "Having heard of the Red Sea, she acknowledges Israel's God as the one true Lord."],
-          ["The Scarlet Cord", "She hangs a red cord from her window as a sign of safety for her household."]
-        ],
-        keyVerses: [
-          ["Joshua 2:18", "Tie this crimson cord at the window from which you lowered us safely down."]
-        ],
-        takeaway: "Your past never disqualifies you from becoming part of God's redemption story.",
-        fits: "Rahab is honored in Hebrews 11 and appears in the genealogy of Jesus (Matthew 1:5)."
-      },
-      {
-        id: "ot-19", testament: "OT", era: "Conquest", title: "The Walls of Jericho", ref: "Joshua 6",
-        who: "Joshua, priests, Israel, Rahab", what: "Israel marches silently around Jericho for seven days until the walls collapse.", when: "c. 1406 BC", why: "To teach Israel that victory comes from obedience, not military force.",
-        anchorRef: "Joshua 6:20",
-        esv: "At the trumpet blast the people shouted together, and the fortified wall tumbled flat to the ground.",
-        niv: "When the rams' horns sounded and the crowd roared, the towering wall fell straight down.",
-        arc: [
-          ["Unusual Strategy", "Instead of battering rams, God tells soldiers and priests to march quietly around the city."],
-          ["Seventh Day Shout", "On day seven they circle seven times, blow trumpets, and shout aloud."],
-          ["Grace Amid Rubble", "The walls fall flat, yet Rahab's home with the scarlet cord stands rescued."]
-        ],
-        keyVerses: [
-          ["Joshua 1:9", "Be strong and courageous—do not lose heart, for your God walks with you everywhere."]
-        ],
-        takeaway: "When God asks for quiet persistence, trust that He is working behind the walls.",
-        fits: "Marks Israel's first dramatic victory inside the Promised Land."
-      },
-      {
-        id: "ot-20", testament: "OT", era: "Judges", title: "Gideon & The 300", ref: "Judges 7",
-        who: "Gideon, 300 Israelites, Midianites", what: "God trims an army from 32,000 to 300 men armed with jars and torches.", when: "c. 1162 BC", why: "So nobody could mistake God's miraculous rescue for human strength.",
-        anchorRef: "Judges 7:2",
-        esv: "The crowd with you is far too large, or Israel would boast that its own hand won the victory.",
-        niv: "You have too many soldiers; otherwise Israel might brag that it saved itself.",
-        arc: [
-          ["Whittled Down", "God sends home the fearful and selects only 300 alert men who lap water carefully."],
-          ["Torches & Jars", "They surround the sleeping Midianite camp carrying trumpets and clay jars hiding torches."],
-          ["Midnight Chaos", "Shattering jars and blazing lights throw the enemy into panic—zero swords required."]
-        ],
-        keyVerses: [
-          ["Judges 6:12", "The Lord stands with you, valiant warrior!"]
-        ],
-        takeaway: "God intentionally shrinks our odds so His faithfulness gets the undeniable credit.",
-        fits: "Captures the Judges cycle: God repeatedly rescues a fragile nation through unlikely heroes."
-      },
-      {
-        id: "ot-21", testament: "OT", era: "Judges", title: "Samson & Delilah", ref: "Judges 13–16",
-        who: "Samson, Delilah, Philistines", what: "A supernaturally strong judge loses his strength through compromise but finishes in faith.", when: "c. 1075 BC", why: "To warn that gifting without character self-destructs—yet mercy still restores.",
-        anchorRef: "Judges 16:28",
-        esv: "Sovereign Lord, please remember me and grant me strength just one final time.",
-        niv: "Lord God, think of me once more and give me power for this last stand.",
-        arc: [
-          ["Set Apart", "Samson's strength is tied to his Nazirite vow of devotion to God."],
-          ["Slow Compromise", "Persuaded by Delilah, he reveals the secret of his uncut hair, is captured, and blinded."],
-          ["Final Prayer", "In humility, his hair regrows; he pushes apart the temple pillars, defeating Israel's oppressors."]
-        ],
-        keyVerses: [
-          ["Judges 16:20", "He stepped out thinking he would break free, unaware that the Lord had stepped back."]
-        ],
-        takeaway: "Strength isn't found in talent or hair—it flows from staying close to God.",
-        fits: "Concludes the Judges period, underscoring Israel's need for a righteous King."
-      },
-      {
-        id: "ot-22", testament: "OT", era: "Judges", title: "Ruth & Boaz", ref: "Ruth 1–4",
-        who: "Ruth, Naomi, Boaz", what: "A widowed Moabite woman shows fierce loyalty and is redeemed by kinsman Boaz.", when: "c. 1100 BC", why: "To show God weaving loyal love and outsider redemption into David's family line.",
-        anchorRef: "Ruth 1:16",
-        esv: "Wherever you walk, I will walk; your people will be my people, and your God will be my God.",
-        niv: "Where you go I will stay with you; your people and your God will now be mine.",
-        arc: [
-          ["Costly Loyalty", "After tragedy, Ruth refuses to abandon her grieving mother-in-law Naomi."],
-          ["Gleaning in Grace", "Ruth gathers leftover grain in the fields of Boaz, a kind and honorable relative."],
-          ["Kinsman-Redeemer", "Boaz willingly marries Ruth and restores the family's future and legacy."]
-        ],
-        keyVerses: [
-          ["Ruth 2:12", "May the Lord richly reward you under whose protective wings you have sought shelter."]
-        ],
-        takeaway: "Everyday kindness and loyalty carry eternal significance in God's larger story.",
-        fits: "Ruth becomes King David's great-grandmother—and an ancestor of Jesus Christ."
-      },
-      {
-        id: "ot-23", testament: "OT", era: "Kingdom", title: "David & Goliath", ref: "1 Samuel 17",
-        who: "David, Goliath, King Saul", what: "A young shepherd defeats a towering Philistine champion with a sling and stone.", when: "c. 1025 BC", why: "To show the battle belongs to the Lord, not to armor or size.",
-        anchorRef: "1 Samuel 17:47",
-        esv: "Every onlooker will learn that the Lord rescues without needing sword or spear; this battle is His.",
-        niv: "All gathered here will know the Lord saves without weapons, for the victory belongs to Him.",
-        arc: [
-          ["Paralyzed by Fear", "For forty days Goliath taunts Israel while Saul's army shrinks back."],
-          ["Refusing Saul's Armor", "David declines heavy royal armor, choosing five smooth stones and past faithfulness."],
-          ["One Stone", "Running toward the giant, David brings Goliath down with a single well-aimed stone."]
-        ],
-        keyVerses: [
-          ["1 Samuel 16:7", "People judge by outward appearance, whereas the Lord examines the heart."]
-        ],
-        takeaway: "You are not the hero standing alone—you stand behind the God who fights giants.",
-        fits: "Launches David's rise toward the throne and foreshadows Jesus defeating sin on our behalf."
-      },
-      {
-        id: "ot-24", testament: "OT", era: "Kingdom", title: "Solomon's Wisdom & Temple", ref: "1 Kings 3; 6–8",
-        who: "King Solomon, God, Israel", what: "Young Solomon asks for a discerning heart instead of wealth and builds God's temple.", when: "c. 966 BC", why: "To honor God as Israel's true King and teach that wisdom begins with awe of Him.",
-        anchorRef: "1 Kings 3:9",
-        esv: "Grant your servant an understanding heart so I can guide your people fairly and discern good from evil.",
-        niv: "Give me a wise, listening heart to lead your people well and tell right from wrong.",
-        arc: [
-          ["The Blank Check", "In a dream, God invites Solomon to ask for anything—he chooses wisdom over riches."],
-          ["A Famous Ruling", "Solomon resolves a dispute between two mothers with startling psychological insight."],
-          ["Glory Fills the House", "At the temple's dedication, God's radiant cloud fills the sanctuary."]
-        ],
-        keyVerses: [
-          ["1 Kings 8:27", "Even the highest skies cannot contain You—much less this temple I have built."]
-        ],
-        takeaway: "Ask God first for wisdom to serve others, and He will supply everything else you need.",
-        fits: "Marks Israel's golden age before later compromise splits the kingdom."
-      },
-      {
-        id: "ot-25", testament: "OT", era: "Prophets", title: "Elijah on Mount Carmel", ref: "1 Kings 18",
-        who: "Elijah, 450 prophets of Baal, King Ahab", what: "A dramatic altar showdown proves the Lord—not Baal—is the living God.", when: "c. 850 BC", why: "To call a divided nation back from half-hearted idolatry.",
-        anchorRef: "1 Kings 18:21",
-        esv: "How long will you waver between two paths? If the Lord is God, follow Him whole-heartedly.",
-        niv: "Stop limping between two opinions—if the Lord truly is God, give Him your loyalty.",
-        arc: [
-          ["Silence from Baal", "Baal's prophets shout and leap all day, yet no spark answers their prayers."],
-          ["Drenched Altar", "Elijah repairs God's altar and pours twelve jars of water over wood and stones."],
-          ["Fire from Heaven", "After one calm prayer, heavenly fire consumes the offering, stones, and water alike."]
-        ],
-        keyVerses: [
-          ["1 Kings 18:37", "Answer me, Lord, so this nation knows You are turning their hearts back to You."]
-        ],
-        takeaway: "God refuses to share your heart with rival idols—He asks for whole-hearted trust.",
-        fits: "Shows the prophets' courageous role calling kings and citizens back to covenant loyalty."
-      },
-      {
-        id: "ot-26", testament: "OT", era: "Prophets", title: "Jonah & The Great Fish", ref: "Jonah 1–4",
-        who: "Jonah, sailors, Nineveh, God", what: "A runaway prophet is swallowed by a great fish, then preaches mercy to Israel's enemies.", when: "c. 760 BC", why: "To reveal that God's compassion stretches even to our worst enemies.",
-        anchorRef: "Jonah 4:2",
-        esv: "I knew You are a gracious and tender God, slow to grow angry and rich in loyal love.",
-        niv: "I knew all along You are compassionate, patient, and eager to relent from judgment.",
-        arc: [
-          ["Running Away", "Called to Nineveh, Jonah sails the opposite way until a fierce storm forces him overboard."],
-          ["Grace in the Deep", "A massive fish shelters him three days, where he prays and gets a second chance."],
-          ["Reluctant Success", "Jonah preaches a short warning, Nineveh repents, and God teaches Jonah about pity."]
-        ],
-        keyVerses: [
-          ["Jonah 2:9", "Rescue and salvation belong completely to the Lord."]
-        ],
-        takeaway: "God chases runaways with mercy—and asks us to extend that same mercy to outsiders.",
-        fits: "Jesus compares Jonah's three days in the fish to His own three days in the tomb."
-      },
-      {
-        id: "ot-27", testament: "OT", era: "Exile", title: "The Fiery Furnace", ref: "Daniel 3",
-        who: "Shadrach, Meshach, Abednego, Nebuchadnezzar", what: "Three exiles refuse to bow to a golden statue and walk unharmed inside a blazing furnace.", when: "c. 585 BC", why: "To model courageous faithfulness when culture demands compromise.",
-        anchorRef: "Daniel 3:17–18",
-        esv: "Our God can rescue us from the furnace—and even if He chooses not to, we still refuse to worship your image.",
-        niv: "The God we serve is able to save us, yet even if He does not, we will never bow to your statue.",
-        arc: [
-          ["Stand Tall", "When music signals everyone to kneel before the king's gold statue, three friends stay standing."],
-          ["Heated Seven Times", "Furious, Nebuchadnezzar orders them tossed into a roaring furnace."],
-          ["A Fourth Figure", "Looking inside, the king sees four men walking freely—their clothes not even smelling of smoke."]
-        ],
-        keyVerses: [
-          ["Daniel 3:25", "Look! I see four unbound men walking through the fire, unharmed."]
-        ],
-        takeaway: "Faithfulness isn't only trusting God can save you—it's refusing to bow even when He waits.",
-        fits: "Encourages believers living as faithful exiles in cultures hostile to God."
-      },
-      {
-        id: "ot-28", testament: "OT", era: "Exile", title: "The Writing on the Wall", ref: "Daniel 5",
-        who: "King Belshazzar, Daniel", what: "A mysterious hand writes judgment on the palace wall during a drunken banquet.", when: "539 BC", why: "To show every proud empire is held accountable by the Sovereign God.",
-        anchorRef: "Daniel 5:27",
-        esv: "You have been placed upon God's scales and discovered lacking.",
-        niv: "You were weighed in the balance and found wanting.",
-        arc: [
-          ["Mocking the Sacred", "Belshazzar throws a lavish feast using golden goblets looted from Jerusalem's temple."],
-          ["Fingers on Plaster", "A disembodied hand inscribes cryptic words across the brightly lit wall, terrifying the king."],
-          ["Kingdom Ends", "Daniel interprets the message of numbered days—that very night Babylon falls to Persia."]
-        ],
-        keyVerses: [
-          ["Daniel 5:23", "You lifted yourself above heaven's Lord and failed to honor the God who holds your breath."]
-        ],
-        takeaway: "No earthly status puts anyone beyond God's justice; humility always endures longer than pride.",
-        fits: "Origin of the everyday phrase 'the writing on the wall,' marking the shift from Babylon to Persia."
-      },
-      {
-        id: "ot-29", testament: "OT", era: "Exile", title: "Daniel & The Lions' Den", ref: "Daniel 6",
-        who: "Daniel, King Darius, jealous rivals", what: "Framed for praying to God, Daniel survives a night sealed with hungry lions.", when: "c. 539 BC", why: "To show unwavering daily devotion and God's power to shut the mouths of threats.",
-        anchorRef: "Daniel 6:22",
-        esv: "My God sent His angel to seal the lions' jaws, so they left me completely unharmed.",
-        niv: "God dispatched His angel to keep the lions' mouths shut, and not a scratch touched me.",
-        arc: [
-          ["Consistent Prayer", "Rivals outlaw praying to anyone but the king; Daniel keeps his windows open and prays three times daily."],
-          ["Sealed in Stone", "Heartbroken, Darius watches Daniel lowered into the lions' den and fasts all night."],
-          ["Morning Deliverance", "At dawn Daniel calls out alive and unscathed, prompting a royal decree honoring God."]
-        ],
-        keyVerses: [
-          ["Daniel 6:10", "Just as he had always done, Daniel knelt three times daily to give thanks to his God."]
-        ],
-        takeaway: "Quiet daily faithfulness prepares you to stand firm when the crisis finally arrives.",
-        fits: "One of the clearest exile stories proving God guards His faithful people."
-      },
-      {
-        id: "ot-30", testament: "OT", era: "Exile", title: "Valley of Dry Bones", ref: "Ezekiel 37:1–14",
-        who: "Ezekiel, God", what: "In a vivid vision, God breathes life into a valley of scattered, sun-bleached bones.", when: "c. 585 BC", why: "To promise hopeless exiles that God Himself will resurrect and restore them.",
-        anchorRef: "Ezekiel 37:5",
-        esv: "I will place breath within you, and you will come alive once more.",
-        niv: "I am going to breathe life into you so that you rise and live again.",
-        arc: [
-          ["A Hopeless Sight", "God sets Ezekiel in a wide valley packed with completely dry, lifeless bones."],
-          ["Bone to Bone", "As Ezekiel speaks God's word, bones rattle together, forming sinew, flesh, and skin."],
-          ["The Spirit's Breath", "Breath sweeps in from the four winds, raising a vast living army."]
-        ],
-        keyVerses: [
-          ["Ezekiel 37:14", "I will place My Spirit inside you, and you will truly live."]
-        ],
-        takeaway: "Nothing is too dry, dead, or lost for the Spirit of God to breathe back to life.",
-        fits: "Points forward to Pentecost and the final resurrection promised in the New Testament."
-      },
-
-      // === NEW TESTAMENT (21) ===
-      {
-        id: "nt-01", testament: "NT", era: "Birth", title: "The Nativity & Wise Men", ref: "Luke 2:1–20; Matt 2:1–12",
-        who: "Mary, Joseph, Jesus, shepherds, Magi", what: "God enters human history as a humble infant visited by lowly shepherds and Eastern scholars.", when: "c. 6–4 BC", why: "To reveal a Savior who belongs to both the poor and the nations.",
-        anchorRef: "Luke 2:10–11",
-        esv: "Do not fear—I carry joyful news for all people: today in David's town a Savior, Christ the Lord, is born.",
-        niv: "Do not be afraid! I announce great joy for everyone: today a Savior, the Messiah, has arrived.",
-        arc: [
-          ["A Humble Manger", "With no guest room open, Mary lays the newborn King in a feeding trough."],
-          ["Shepherds & Angels", "Heavenly choirs sing over fields, inviting forgotten night-shift workers to meet Him first."],
-          ["Gifts from Afar", "Magi follow a star from the East, offering gold, frankincense, and myrrh."]
-        ],
-        keyVerses: [
-          ["Matthew 2:11", "Opening their treasures, they worshiped Him with gold, incense, and myrrh."]
-        ],
-        takeaway: "God arrived not in a palace, but in humility—welcoming both the overlooked and the seeker.",
-        fits: "Opens the New Testament fulfillment of every Old Testament promise."
-      },
-      {
-        id: "nt-02", testament: "NT", era: "Ministry", title: "Baptism & Temptation", ref: "Matthew 3:13–4:11",
-        who: "Jesus, John the Baptist, the Spirit, Satan", what: "Jesus is affirmed by the Father at His baptism, then overcomes wilderness temptations.", when: "c. AD 29", why: "To launch His ministry in obedience where Israel and Adam had failed.",
-        anchorRef: "Matthew 3:17",
-        esv: "A voice from heaven declared, 'This is My deeply loved Son, in whom I take great joy.'",
-        niv: "Heaven spoke: 'This is My dear Son; He brings Me immense delight.'",
-        arc: [
-          ["Heavens Torn Open", "At the Jordan River, the Spirit descends like a dove and the Father affirms Jesus before He performs one miracle."],
-          ["Forty Days Fasting", "Hungry in the desert, Jesus faces shortcuts to food, spectacle, and worldly power."],
-          ["Answered by Scripture", "He defeats every lie by standing squarely on God's written Word."]
-        ],
-        keyVerses: [
-          ["Matthew 4:4", "Humanity does not live on bread alone, but on every word spoken by God."]
-        ],
-        takeaway: "Jesus' identity is rooted in the Father's love before He ever accomplishes a task.",
-        fits: "Introduces the Trinity together and qualifies Jesus as our sympathetic, victorious High Priest."
-      },
-      {
-        id: "nt-03", testament: "NT", era: "Miracles", title: "Water into Wine", ref: "John 2:1–11",
-        who: "Jesus, Mary, wedding guests", what: "At a village wedding, Jesus turns six stone jars of water into finest wine.", when: "c. AD 29", why: "As His first public sign revealing overflowing joy and new creation.",
-        anchorRef: "John 2:11",
-        esv: "This first sign in Cana unveiled His glory, and His disciples placed their trust in Him.",
-        niv: "Through this opening miracle at Cana, Jesus displayed His glory and His followers believed.",
-        arc: [
-          ["An Embarrassing Crisis", "Halfway through a weeklong wedding feast, the wine runs dry."],
-          ["Fill the Jars", "Jesus tells servants to fill stone purification jars to the brim with plain water."],
-          ["Saved for Last", "The banquet master tastes it and marvels that the finest wine arrived last."]
-        ],
-        keyVerses: [
-          ["John 2:5", "Mary told the servants simply, 'Do whatever He asks you to do.'"]
-        ],
-        takeaway: "Jesus doesn't merely patch empty lives—He transforms the ordinary into overflowing joy.",
-        fits: "First of John's seven 'signs' pointing to who Jesus truly is."
-      },
-      {
-        id: "nt-04", testament: "NT", era: "Teaching", title: "The Sermon on the Mount", ref: "Matthew 5–7",
-        who: "Jesus, disciples, hillside crowd", what: "Jesus lays out the upside-down values of God's Kingdom: mercy, humility, and love.", when: "c. AD 30", why: "To reveal what true flourishing looks like from the inside out.",
-        anchorRef: "Matthew 5:9",
-        esv: "Blessed are those who make peace, for they will be known as children of God.",
-        niv: "God blesses peacemakers; they will be recognized as His own family.",
-        arc: [
-          ["The Beatitudes", "Jesus pronounces blessing on the poor in spirit, mourners, meek, and peacemakers."],
-          ["Heart-Level Law", "He moves beyond outward rules to address anger, lust, forgiveness, and secret generosity."],
-          ["Two Foundations", "He closes by contrasting wise builders on rock against foolish builders on sand."]
-        ],
-        keyVerses: [
-          ["Matthew 6:33", "Pursue God's kingdom and goodness first, and everything else you need will follow."]
-        ],
-        takeaway: "God's Kingdom flips worldly scoreboards upside down—rewarding quiet humility over noise.",
-        fits: "The most famous moral and spiritual discourse ever delivered in human history."
-      },
-      {
-        id: "nt-05", testament: "NT", era: "Miracles", title: "Jesus Calms the Storm", ref: "Mark 4:35–41",
-        who: "Jesus, twelve disciples", what: "Woken on a sinking boat, Jesus rebukes the raging wind and waves into instant silence.", when: "c. AD 30", why: "To prove He commands nature itself and stays peaceful beside us in storms.",
-        anchorRef: "Mark 4:39",
-        esv: "He rose, rebuked the wind, and spoke to the sea: 'Quiet—be still!' Instantly, calm settled in.",
-        niv: "Getting up, He commanded the waves, 'Hush! Be calm!' And the gale died away completely.",
-        arc: [
-          ["Sudden Squall", "Violent winds crash waves into the boat while Jesus sleeps calmly on a cushion."],
-          ["Fearful Awakening", "Panicked fishermen cry out, 'Don't you even care if we drown?'"],
-          ["Total Stillness", "With three words Jesus silences the storm, prompting awe: 'Who is this?'"]
-        ],
-        keyVerses: [
-          ["Mark 4:41", "Overcome with awe, they asked each other who commands even wind and sea."]
-        ],
-        takeaway: "Peace isn't the absence of storms; it's knowing who is sleeping in your boat.",
-        fits: "Demonstrates Jesus' divine authority over chaos, echoing God's control over the seas in the Psalms."
-      },
-      {
-        id: "nt-06", testament: "NT", era: "Miracles", title: "Feeding the 5,000", ref: "John 6:1–14",
-        who: "Jesus, Philip, Andrew, a boy, massive crowd", what: "Jesus multiplies five barley loaves and two fish to feed thousands with leftovers.", when: "c. AD 31", why: "To show His compassion and declare Himself the Bread of Life.",
-        anchorRef: "John 6:35",
-        esv: "Jesus told them, 'I am the bread that gives life; whoever comes to Me will never stay hungry.'",
-        niv: "Jesus declared, 'I am the bread of life—come to Me and your deepest hunger ends.'",
-        arc: [
-          ["Impossible Math", "Thousands sit hungry on a hillside far from any market."],
-          ["A Boy's Lunch", "Andrew brings one small boy's humble meal—five loaves and two dried fish."],
-          ["Twelve Baskets Left", "Jesus gives thanks, distributes food to all, and gathers twelve baskets of surplus."]
-        ],
-        keyVerses: [
-          ["John 6:12", "Gather the remaining pieces so nothing goes to waste."]
-        ],
-        takeaway: "Little becomes abundant when placed gratefully into the hands of Jesus.",
-        fits: "The only miracle recorded in all four Gospels, directly preceding the Bread of Life teaching."
-      },
-      {
-        id: "nt-07", testament: "NT", era: "Miracles", title: "Jesus Walks on Water", ref: "Matthew 14:22–33",
-        who: "Jesus, Peter, the disciples", what: "Jesus walks across stormy waters toward His disciples and rescues sinking Peter.", when: "c. AD 31", why: "To teach disciples to keep their eyes fixed on Him instead of the wind.",
-        anchorRef: "Matthew 14:27",
-        esv: "Take courage immediately—it is I. Do not be afraid.",
-        niv: "Hold steady and take heart! I am right here; let go of fear.",
-        arc: [
-          ["3 AM Crossing", "Exhausted disciples row against harsh headwinds when they see Jesus strolling across the waves."],
-          ["Stepping Out", "Peter asks to walk out too; he steps bravely onto water while watching Jesus."],
-          ["Caught in Time", "Distracted by wind, Peter begins to sink—Jesus immediately reaches out and pulls him up."]
-        ],
-        keyVerses: [
-          ["Matthew 14:31", "At once Jesus stretched out His hand and caught hold of him."]
-        ],
-        takeaway: "When your faith falters mid-step, Jesus doesn't lecture from shore—He grabs your hand.",
-        fits: "Reinforces trust and worship immediately after the feeding of the 5,000."
-      },
-      {
-        id: "nt-08", testament: "NT", era: "Parables", title: "The Good Samaritan", ref: "Luke 10:25–37",
-        who: "Jesus, a lawyer, priest, Levite, Samaritan", what: "A despised outsider rescues a beaten traveler ignored by religious elites.", when: "c. AD 32", why: "To redefine 'neighbor' as anyone in front of you who needs mercy.",
-        anchorRef: "Luke 10:37",
-        esv: "Jesus answered him simply, 'Go now, and live out that same kindness.'",
-        niv: "Jesus said, 'Follow his example and do the same.'",
-        arc: [
-          ["Passed By", "A priest and Levite cross to the far side of the road, avoiding a wounded man."],
-          ["Unlikely Compassion", "A Samaritan stops, bandages wounds, lifts the man onto his donkey, and pays for his inn stay."],
-          ["Heart Check", "Jesus flips the question from 'Who is my neighbor?' to 'Will you be one?'"]
-        ],
-        keyVerses: [
-          ["Luke 10:27", "Love the Lord with all you are, and care for your neighbor just as yourself."]
-        ],
-        takeaway: "True love crosses social barriers and inconveniences itself for people in pain.",
-        fits: "One of Jesus' sharpest parables dismantling prejudice and shallow religiosity."
-      },
-      {
-        id: "nt-09", testament: "NT", era: "Ministry", title: "Mary & Martha", ref: "Luke 10:38–42",
-        who: "Jesus, Martha, Mary", what: "While Martha frets over hosting tasks, Mary sits quietly at Jesus' feet listening.", when: "c. AD 32", why: "To teach that presence with Jesus matters more than anxious productivity.",
-        anchorRef: "Luke 10:41–42",
-        esv: "Martha, many tasks weigh you down and make you anxious—yet only one thing truly matters.",
-        niv: "Dear Martha, you are stressed over so many details, when really only one choice is essential.",
-        arc: [
-          ["Busy Kitchen", "Martha works tirelessly preparing a meal and grows resentful of her sister's stillness."],
-          ["Quiet Posture", "Mary sits directly at Jesus' feet—the honored place of a disciple."],
-          ["Gentle Priority", "Jesus affirms Mary's choice to slow down and absorb His teaching."]
-        ],
-        keyVerses: [
-          ["Luke 10:42", "Mary has selected the better portion, and it will never be taken from her."]
-        ],
-        takeaway: "Serving God should never crowd out simply sitting with Him.",
-        fits: "A timeless reset for overwhelmed, task-driven people trying to do everything right."
-      },
-      {
-        id: "nt-10", testament: "NT", era: "Parables", title: "The Lost Sheep", ref: "Luke 15:1–7",
-        who: "Jesus, Pharisees, tax collectors", what: "A shepherd leaves ninety-nine safe sheep in open pasture to rescue one stray.", when: "c. AD 32", why: "To defend why Jesus joyfully eats with sinners and outsiders.",
-        anchorRef: "Luke 15:7",
-        esv: "Joy rings louder across heaven over a single person who turns home than over ninety-nine who feel no need to change.",
-        niv: "Heaven erupts in greater celebration for one returning wanderer than for ninety-nine who never strayed.",
-        arc: [
-          ["One Missing", "A shepherd notices a single sheep absent and won't shrug off the loss."],
-          ["Relentless Search", "He hunts until he finds it, lifting it gently onto his own shoulders."],
-          ["Joyful Feast", "Back home, he calls neighbors together to celebrate the rescue."]
-        ],
-        keyVerses: [
-          ["Luke 15:5", "Finding it, he lifts it warmly upon his shoulders in sheer relief."]
-        ],
-        takeaway: "You are never just a statistic to God—He pursues the one who wandered off.",
-        fits: "Opens the famous Luke 15 trilogy of lost things culminating in the Prodigal Son."
-      },
-      {
-        id: "nt-11", testament: "NT", era: "Parables", title: "The Prodigal Son", ref: "Luke 15:11–32",
-        who: "A father, younger son, older brother", what: "A rebellious son wastes his inheritance and returns humbled to a sprinting, forgiving father.", when: "c. AD 32", why: "To showcase the Father's extravagant grace toward both rebels and rule-keepers.",
-        anchorRef: "Luke 15:20",
-        esv: "While his son was still far down the road, the father spotted him, felt deep compassion, ran, and embraced him.",
-        niv: "Still a long way off, the father saw him coming, dashed forward, and threw his arms around him.",
-        arc: [
-          ["Ruined & Hungry", "The younger son squanders everything and ends up feeding pigs before coming to his senses."],
-          ["The Sprinting Father", "Before the son finishes his rehearsed apology, the father gives him a robe, ring, and feast."],
-          ["The Older Brother", "Resentful outside, the older brother refuses the party—exposing self-righteous pride."]
-        ],
-        keyVerses: [
-          ["Luke 15:24", "This son of mine was dead and breathes again; he was lost and now is found!"]
-        ],
-        takeaway: "No matter how far you've run, the Father is watching the road ready to welcome you home.",
-        fits: "Widely considered the greatest short story ever told about grace."
-      },
-      {
-        id: "nt-12", testament: "NT", era: "Miracles", title: "Raising Lazarus", ref: "John 11:1–44",
-        who: "Jesus, Lazarus, Mary, Martha", what: "Four days after Lazarus dies, Jesus weeps at the tomb and calls him out alive.", when: "c. AD 33", why: "To prove Jesus holds authority over death itself.",
-        anchorRef: "John 11:25",
-        esv: "I am the resurrection and the life; whoever trusts in Me will live even after dying.",
-        niv: "I myself am resurrection and life—the one believing in Me lives beyond the grave.",
-        arc: [
-          ["Delayed Arrival", "Jesus arrives four days after burial, meeting grieving sisters with empathy."],
-          ["Jesus Wept", "Even knowing He will raise Lazarus, Jesus weeps deeply beside His friends."],
-          ["Walk Out", "Standing at the open cave, He cries 'Lazarus, come out!' and a living man emerges."]
-        ],
-        keyVerses: [
-          ["John 11:35", "Jesus burst into tears."]
-        ],
-        takeaway: "Jesus enters our grief before He resolves it—and death never has the final word.",
-        fits: "The final miracle in John that sparks the leaders' plot to arrest Jesus."
-      },
-      {
-        id: "nt-13", testament: "NT", era: "Ministry", title: "Zacchaeus in the Sycamore", ref: "Luke 19:1–10",
-        who: "Jesus, Zacchaeus", what: "A wealthy, hated tax collector climbs a tree to see Jesus and leaves transformed.", when: "c. AD 33", why: "To show Jesus came specifically to seek and rescue the lost.",
-        anchorRef: "Luke 19:10",
-        esv: "The Son of Man arrived to seek out and rescue those who are lost.",
-        niv: "I came on a mission to find and save lost people.",
-        arc: [
-          ["Too Short & Despised", "Curious Zacchaeus scrambles up a sycamore-fig tree above the crowd."],
-          ["Self-Invited Guest", "Jesus stops directly beneath, calls him by name, and invites Himself to dinner."],
-          ["Generous Repentance", "Moved by grace, Zacchaeus pledges half his wealth to the poor and repays cheats fourfold."]
-        ],
-        keyVerses: [
-          ["Luke 19:9", "Today salvation has stepped inside this home."]
-        ],
-        takeaway: "When grace enters your house, generosity naturally replaces greed.",
-        fits: "Happens in Jericho as Jesus climbs toward Jerusalem for His final week."
-      },
-      {
-        id: "nt-14", testament: "NT", era: "Passion", title: "The Last Supper", ref: "Luke 22:7–23",
-        who: "Jesus, twelve disciples", what: "Jesus transforms the Passover meal, framing bread and wine as His body and blood.", when: "AD 33 (Thursday night)", why: "To establish the New Covenant sealed by His sacrifice.",
-        anchorRef: "Luke 22:19",
-        esv: "This is My body offered for you; continue doing this in remembrance of Me.",
-        niv: "This bread represents My body given on your behalf—share it to remember Me.",
-        arc: [
-          ["Washing Feet", "Earlier that evening, Jesus takes a towel and washes even Judas' feet."],
-          ["Bread & Cup", "He reinterprets Passover: freedom now comes through His own sacrifice."],
-          ["A New Promise", "He promises a future reunion meal when God's Kingdom arrives in full."]
-        ],
-        keyVerses: [
-          ["John 13:34", "Love one another in the exact same way I have loved you."]
-        ],
-        takeaway: "Remembering Jesus' sacrifice fuels humble love and unity among His followers.",
-        fits: "Institutes Communion, celebrated by Christians worldwide ever since."
-      },
-      {
-        id: "nt-15", testament: "NT", era: "Passion", title: "The Crucifixion", ref: "Luke 23:26–49",
-        who: "Jesus, Roman soldiers, two criminals, Mary", what: "Jesus is crucified outside Jerusalem, forgiving His enemies as He dies.", when: "AD 33 (Good Friday)", why: "To absorb the penalty of human sin and reconcile us to God.",
-        anchorRef: "Luke 23:34",
-        esv: "Father, please forgive them; they truly do not understand what they are doing.",
-        niv: "Father, pardon them—they have no idea what they are carrying out.",
-        arc: [
-          ["Grace on the Cross", "Beaten and nailed to wood, Jesus speaks forgiveness to His executioners."],
-          ["A Dying Thief", "He promises Paradise that very day to a repentant criminal beside Him."],
-          ["The Torn Curtain", "At His last breath, the temple veil rips from top to bottom—opening direct access to God."]
-        ],
-        keyVerses: [
-          ["John 19:30", "He declared quietly, 'It is accomplished,' and yielded His spirit."]
-        ],
-        takeaway: "On the cross, God's justice and extravagant love meet once and for all.",
-        fits: "The centerpiece of all human history and the heart of the Gospel."
-      },
-      {
-        id: "nt-16", testament: "NT", era: "Resurrection", title: "The Empty Tomb", ref: "John 20:1–18",
-        who: "Mary Magdalene, Peter, John, risen Jesus", what: "At sunrise Sunday, women find the stone rolled away and meet the living Jesus.", when: "AD 33 (Easter Sunday)", why: "To confirm sin and death are permanently defeated.",
-        anchorRef: "Luke 24:6",
-        esv: "He is no longer inside here—He has risen just as He promised!",
-        niv: "You will not find Him among the dead; He is alive again!",
-        arc: [
-          ["Rolled-Away Stone", "Mary discovers the tomb wide open and races to alert Peter and John."],
-          ["Folded Linen", "Inside lie empty grave cloths, confirming nobody hurriedly stole a body."],
-          ["Called by Name", "Weeping outside, Mary hears Jesus speak her name—and becomes the first witness."]
-        ],
-        keyVerses: [
-          ["John 20:16", "Jesus simply spoke her name: 'Mary.' She spun around recognizing her Teacher."]
-        ],
-        takeaway: "Because the tomb is empty, hope is never dead—every promise of Jesus stands verified.",
-        fits: "The hinge of Christian faith: if Christ is raised, eternal life is real."
-      },
-      {
-        id: "nt-17", testament: "NT", era: "Resurrection", title: "The Road to Emmaus", ref: "Luke 24:13–35",
-        who: "Risen Jesus, Cleopas, companion", what: "Jesus walks incognito with two discouraged disciples, unfolding the Scriptures until they recognize Him.", when: "AD 33 (Easter evening)", why: "To show the entire Old Testament points directly to the Messiah.",
-        anchorRef: "Luke 24:32",
-        esv: "Weren't our hearts burning within us as He walked beside us and unlocked the Scriptures?",
-        niv: "Didn't we feel our hearts catch fire when He spoke and explained God's Word?",
-        arc: [
-          ["Discouraged Walk", "Two friends leave Jerusalem grieving, their hopes seemingly buried."],
-          ["A Bible Overview", "A stranger traces Moses and the prophets, showing the Messiah had to suffer before glory."],
-          ["Recognized at Table", "When He breaks bread, their eyes fly open—and He vanishes, sending them running back in joy."]
-        ],
-        keyVerses: [
-          ["Luke 24:27", "Starting from Moses through every prophet, He explained all Scripture speaking of Him."]
-        ],
-        takeaway: "Even when you feel lost on the road, Jesus walks closer than you recognize.",
-        fits: "Teaches beginners how to read the Old and New Testaments as one unified story."
-      },
-      {
-        id: "nt-18", testament: "NT", era: "Resurrection", title: "Doubting Thomas", ref: "John 20:24–29",
-        who: "Thomas, risen Jesus, disciples", what: "Jesus gently invites skeptical Thomas to touch His scars, turning doubt into bold worship.", when: "AD 33", why: "To show honest doubt is welcomed when brought directly to Jesus.",
-        anchorRef: "John 20:28",
-        esv: "Thomas replied in awe, 'My Lord and my God!'",
-        niv: "Thomas cried out, 'My Lord and my God!'",
-        arc: [
-          ["Honest Skepticism", "Missing the first appearance, Thomas refuses to believe without seeing nail marks."],
-          ["No Rebuke", "A week later Jesus appears right beside him, gently offering His hands and side."],
-          ["Deepest Confession", "Thomas offers the clearest declaration of Jesus' deity in the entire Gospel."]
-        ],
-        keyVerses: [
-          ["John 20:29", "Blessed are those who trust Me without needing physical proof first."]
-        ],
-        takeaway: "Jesus isn't threatened by honest questions—bring your doubts straight to Him.",
-        fits: "Reassures future generations who believe through reliable testimony."
-      },
-      {
-        id: "nt-19", testament: "NT", era: "Early Church", title: "Day of Pentecost", ref: "Acts 2:1–41",
-        who: "Apostles, Holy Spirit, international crowds", what: "The Holy Spirit fills the believers with wind and fire, launching the global Church.", when: "AD 33 (50 days after Easter)", why: "To empower ordinary disciples to share Jesus across every language.",
-        anchorRef: "Acts 2:38",
-        esv: "Turn back to God and be baptized in Jesus' name for forgiveness, and receive the Spirit's gift.",
-        niv: "Repent and be baptized in Jesus' name so your sins are forgiven and the Spirit dwells in you.",
-        arc: [
-          ["Wind & Fire", "A rushing sound fills the house as tongues of flame rest above each believer."],
-          ["Babel Reversed", "Crowds from every nation hear God's wonders spoken clearly in their native tongues."],
-          ["3,000 Added", "Peter preaches courageously, and three thousand people believe that very day."]
-        ],
-        keyVerses: [
-          ["Acts 2:42", "They committed themselves to teaching, fellowship, shared meals, and prayer."]
-        ],
-        takeaway: "God doesn't send us out alone; His own Spirit empowers ordinary people for extraordinary witness.",
-        fits: "Birthday of the Church and direct reversal of the Tower of Babel."
-      },
-      {
-        id: "nt-20", testament: "NT", era: "Early Church", title: "Saul on the Damascus Road", ref: "Acts 9:1–19",
-        who: "Saul (Paul), Jesus, Ananias", what: "A fierce persecutor is blinded by heavenly light and transformed into Christianity's boldest apostle.", when: "c. AD 34", why: "To prove no one is too far gone for Christ's grace to turn around.",
-        anchorRef: "Acts 9:4–5",
-        esv: "Saul, why are you fighting Me? I am Jesus—the very One you are opposing.",
-        niv: "Saul, why do you persecute Me? I am Jesus, whom you are hunting down.",
-        arc: [
-          ["Blinding Light", "En route to arrest Christians, Saul drops to the dirt blinded by radiant light."],
-          ["Ananias' Courage", "God sends a fearful believer named Ananias to pray over Saul and call him 'brother.'"],
-          ["New Purpose", "Scales fall from his eyes; Saul is baptized and becomes the apostle Paul."]
-        ],
-        keyVerses: [
-          ["Acts 9:15", "He is My chosen vessel to carry My name before nations and kings."]
-        ],
-        takeaway: "If God can transform His fiercest enemy into His greatest missionary, nobody is beyond hope.",
-        fits: "Launches the missionary journeys that wrote nearly half of the New Testament."
-      },
-      {
-        id: "nt-21", testament: "NT", era: "Early Church", title: "Paul & Silas in Prison", ref: "Acts 16:16–34",
-        who: "Paul, Silas, Philippian jailer", what: "Beaten and chained, Paul and Silas sing hymns at midnight until an earthquake frees them.", when: "c. AD 50", why: "To prove joy grounded in Christ outshines circumstances—and wins jailers over.",
-        anchorRef: "Acts 16:31",
-        esv: "Trust in the Lord Jesus, and rescue will come to you and your entire household.",
-        niv: "Put your faith in the Lord Jesus—you and your family will be saved.",
-        arc: [
-          ["Midnight Hymns", "Shackled in an inner cell with bruised backs, Paul and Silas pray and sing praises aloud."],
-          ["Doors Flung Open", "A sudden quake shakes off every chain, yet remarkably nobody flees."],
-          ["A Family Baptized", "Moved by their mercy, the trembling jailer washes their wounds and believes with his whole home."]
-        ],
-        keyVerses: [
-          ["Acts 16:25", "Around midnight, Paul and Silas prayed and sang hymns while other prisoners listened."]
-        ],
-        takeaway: "Worship in your darkest cell becomes the loudest witness to everyone listening.",
-        fits: "Shows the unstoppable spread of the Gospel into Europe."
+        id: "demo_p3",
+        authorUid: "demo_f3",
+        authorName: "Miriam Alvarez",
+        authorEmail: "miriam@example.com",
+        title: "Clean follow-up scans",
+        details: "Grateful for everyone who prayed over the last few months.",
+        category: "Gratitude",
+        status: "answered",
+        urgent: false,
+        amenCount: 9,
+        createdAt: Date.now() - 86400000 * 3,
+        comments: [
+          { author: "Hannah Brooks", text: "Praise God! So glad to hear this.", createdAt: Date.now() - 86400000 * 2 }
+        ]
       }
     ];
-
-    let currentIndex = 0;
-    let translation = localStorage.getItem('selah_trans') || 'esv';
-    let savedIds = JSON.parse(localStorage.getItem('selah_saved') || '[]');
-    let learnedIds = JSON.parse(localStorage.getItem('selah_learned') || '[]');
-    let currentFilter = 'all';
-    let resetConfirmTimer = null;
-
-    function init() {
-      const savedTheme = localStorage.getItem('selah_theme') || 'dark';
-      applyTheme(savedTheme);
-      updateTransButtons();
-      currentIndex = Math.floor(Math.random() * STORIES.length);
-      renderActiveCard();
-      renderLibrary();
-      renderSaved();
-      setupSwipe();
-    }
-
-    function applyTheme(mode) {
-      const html = document.documentElement;
-      const meta = document.getElementById('metaThemeColor');
-      const icon = document.getElementById('themeIcon');
-      if (mode === 'light') {
-        html.classList.add('light');
-        html.classList.remove('dark');
-        meta.setAttribute('content', '#FAF9F6');
-        icon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
-      } else {
-        html.classList.remove('light');
-        html.classList.add('dark');
-        meta.setAttribute('content', '#0D0D0F');
-        icon.innerHTML = '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+    let demoMyPrayers = [
+      {
+        id: "demo_me1",
+        authorUid: "demo_me",
+        authorName: "You (Demo)",
+        authorEmail: "you@example.com",
+        title: "Patience during a busy season",
+        details: "Staying present instead of rushing through conversations.",
+        category: "Peace",
+        status: "active",
+        urgent: false,
+        amenCount: 2,
+        createdAt: Date.now() - 6 * 3600000,
+        comments: [
+          { author: "Miriam Alvarez", text: "Lifting you up today!", createdAt: Date.now() - 4 * 3600000 }
+        ]
       }
-      localStorage.setItem('selah_theme', mode);
+    ];
+    let demoHabits = [
+      { id: "dh1", name: "Pray for a friend", history: { [todayKey()]: true } },
+      { id: "dh2", name: "Read Scripture", history: {} },
+      { id: "dh3", name: "Evening gratitude", history: {} }
+    ];
+    let demoNotes = [
+      { id: "dn1", title: "Unrushed mornings", body: "Ten quiet minutes before checking email resets the pace of the day.", createdAt: dateLabel() }
+    ];
+
+    const EMPTY_PRIVATE = { prayedDate: todayKey(), prayedIdsToday: [], habits: [], notes: [], privatePrayerNotes: {} };
+
+    let privateState = normalizePrivate(loadPrivate());
+    let currentUser = null;
+    let authLoading = true;
+    let syncError = "";
+    let inviteEmailCandidate = "";
+
+    let firebaseReady = false, authMod = null, dbMod = null, fbAuth = null, fbDb = null;
+    let unsubs = [];
+    let friendProfilesMap = new Map();
+    let friendshipDocs = [];
+    let incomingRequests = [], outgoingRequests = [], myPrayers = [], friendPrayers = [];
+    let demoPrayedIdsToday = [];
+    let activeTab = "pray", categoryFilter = "All", friendFilterUid = "", focusIdx = 0;
+    let replyOpenIds = {};
+    let friendSearch = "", openMenuId = null, modal = null, toast = null, toastTimer = null;
+    let deferredRender = false;
+
+    function normalizePrivate(raw) {
+      const merged = { ...EMPTY_PRIVATE, ...(raw || {}) };
+      const today = todayKey();
+      if (merged.prayedDate !== today) {
+        merged.prayedDate = today;
+        merged.prayedIdsToday = [];
+      }
+      if (!Array.isArray(merged.prayedIdsToday)) merged.prayedIdsToday = [];
+      return merged;
     }
 
-    function toggleTheme() {
-      const isLight = document.documentElement.classList.contains('light');
-      applyTheme(isLight ? 'dark' : 'light');
+    function loadPrivate() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      return { ...EMPTY_PRIVATE };
     }
 
-    function setTranslation(t) {
-      translation = t;
-      localStorage.setItem('selah_trans', t);
-      updateTransButtons();
-      renderActiveCard();
-    }
-
-    function updateTransButtons() {
-      document.getElementById('globalEsvBtn').classList.toggle('active', translation === 'esv');
-      document.getElementById('globalNivBtn').classList.toggle('active', translation === 'niv');
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function renderActiveCard() {
-      const s = STORIES[currentIndex];
-      const isSaved = savedIds.includes(s.id);
-      const isLearned = learnedIds.includes(s.id);
-      const verseText = translation === 'esv' ? s.esv : s.niv;
-      const transLabel = translation === 'esv' ? 'ESV (Paraphrase)' : 'NIV (Paraphrase)';
-
-      document.getElementById('deckCounter').textContent = `Story ${currentIndex + 1} of ${STORIES.length}`;
-
-      const card = document.getElementById('storyCard');
-      card.innerHTML = `
-        <div class="card-top-badges">
-          <div class="badge-group">
-            <span class="pill">${s.testament === 'OT' ? 'Old Testament' : 'New Testament'}</span>
-            <span class="pill pill-muted">${escapeHtml(s.era)}</span>
-          </div>
-          ${isLearned ? '<span class="pill" style="background:var(--success-soft);color:var(--success);border-color:rgba(74,222,128,0.35);">Learned</span>' : ''}
-        </div>
-
-        <h1 class="story-title">${escapeHtml(s.title)}</h1>
-        <div class="story-ref">${escapeHtml(s.ref)}</div>
-
-        <div class="anchor-box">
-          <div class="anchor-label-row">
-            <span class="anchor-label">Memorable Verse • ${transLabel}</span>
-            <button class="inline-trans-toggle" onclick="setTranslation('${translation === 'esv' ? 'niv' : 'esv'}')">Switch to ${translation === 'esv' ? 'NIV' : 'ESV'}</button>
-          </div>
-          <p class="anchor-text">“${escapeHtml(verseText)}”</p>
-          <div class="anchor-ref">— ${escapeHtml(s.anchorRef)}</div>
-        </div>
-
-        <div class="facts-grid">
-          <div class="fact-cell">
-            <div class="fact-label">Who</div>
-            <div class="fact-val">${escapeHtml(s.who)}</div>
-          </div>
-          <div class="fact-cell">
-            <div class="fact-label">What</div>
-            <div class="fact-val">${escapeHtml(s.what)}</div>
-          </div>
-          <div class="fact-cell">
-            <div class="fact-label">When</div>
-            <div class="fact-val">${escapeHtml(s.when)}</div>
-          </div>
-          <div class="fact-cell">
-            <div class="fact-label">Why</div>
-            <div class="fact-val">${escapeHtml(s.why)}</div>
-          </div>
-        </div>
-
-        <div class="section-block">
-          <div class="section-label">The 3-Beat Story Arc</div>
-          <div class="arc-list">
-            ${s.arc.map((beat, idx) => `
-              <div class="arc-item">
-                <div class="arc-num">${idx + 1}</div>
-                <div class="arc-body"><span class="arc-title">${escapeHtml(beat[0])}:</span> ${escapeHtml(beat[1])}</div>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-
-        <div class="accordion" id="kvAccordion">
-          <button class="accordion-btn" onclick="document.getElementById('kvAccordion').classList.toggle('open')">
-            <span>Key Supporting Verses (${s.keyVerses.length})</span>
-            <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
-          </button>
-          <div class="accordion-content">
-            ${s.keyVerses.map(v => `
-              <div class="kv-item">
-                <div class="kv-ref">${escapeHtml(v[0])}</div>
-                <div>${escapeHtml(v[1])}</div>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-
-        <div class="takeaway-box">
-          <div class="takeaway-title">Big Takeaway</div>
-          <div class="takeaway-text">${escapeHtml(s.takeaway)}</div>
-        </div>
-
-        <div class="fits-box">
-          <strong>Where It Fits:</strong> ${escapeHtml(s.fits)}
-        </div>
-      `;
-
-      document.getElementById('saveBtn').classList.toggle('saved-active', isSaved);
-      document.getElementById('learnBtn').classList.toggle('learned-active', isLearned);
-    }
-
-    function animateAndGo(nextIdx, dir) {
-      const card = document.getElementById('storyCard');
-      card.style.transform = `translateX(${dir * -45}px) rotate(${dir * -1.8}deg)`;
-      card.style.opacity = '0';
-      setTimeout(() => {
-        currentIndex = nextIdx;
-        renderActiveCard();
-        card.style.transition = 'none';
-        card.style.transform = `translateX(${dir * 35}px)`;
-        card.style.opacity = '0';
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            card.style.transition = '';
-            card.style.transform = 'translateX(0) rotate(0)';
-            card.style.opacity = '1';
-          });
-        });
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }, 170);
-    }
-
-    function shuffleStory() {
-      if (STORIES.length <= 1) return;
-      let next;
-      do { next = Math.floor(Math.random() * STORIES.length); } while (next === currentIndex);
-      animateAndGo(next, 1);
-    }
-
-    function prevStory() {
-      const next = (currentIndex - 1 + STORIES.length) % STORIES.length;
-      animateAndGo(next, -1);
-    }
-
-    function openStoryById(id) {
-      const idx = STORIES.findIndex(s => s.id === id);
-      if (idx !== -1) {
-        currentIndex = idx;
-        renderActiveCard();
-        switchTab('discover');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+    function savePrivate() {
+      privateState = normalizePrivate(privateState);
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(privateState)); } catch (_) {}
+      if (firebaseReady && currentUser) {
+        dbMod.setDoc(dbMod.doc(fbDb, "users", currentUser.uid), { privateState, updatedAt: Date.now() }, { merge: true })
+          .catch((e) => showToast(`Sync error: ${e.code || e.message}`));
       }
     }
 
-    function toggleSaveCurrent() {
-      const id = STORIES[currentIndex].id;
-      if (savedIds.includes(id)) {
-        savedIds = savedIds.filter(x => x !== id);
-        showToast('Removed from Saved');
-      } else {
-        savedIds.push(id);
-        showToast('Saved to Bookmarks');
-      }
-      localStorage.setItem('selah_saved', JSON.stringify(savedIds));
-      renderActiveCard();
-      renderLibrary();
-      renderSaved();
-    }
-
-    function toggleLearnCurrent() {
-      const id = STORIES[currentIndex].id;
-      if (learnedIds.includes(id)) {
-        learnedIds = learnedIds.filter(x => x !== id);
-        showToast('Marked as Unlearned');
-      } else {
-        learnedIds.push(id);
-        showToast('Marked as Learned');
-      }
-      localStorage.setItem('selah_learned', JSON.stringify(learnedIds));
-      renderActiveCard();
-      renderLibrary();
-      renderSaved();
-    }
-
-    function setFilter(f, el) {
-      currentFilter = f;
-      document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
-      el.classList.add('active');
-      renderLibrary();
-    }
-
-    function renderLibrary() {
-      const q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
-      const filtered = STORIES.filter(s => {
-        if (currentFilter === 'OT' && s.testament !== 'OT') return false;
-        if (currentFilter === 'NT' && s.testament !== 'NT') return false;
-        if (currentFilter === 'unlearned' && learnedIds.includes(s.id)) return false;
-        if (!q) return true;
-        return (
-          s.title.toLowerCase().includes(q) ||
-          s.ref.toLowerCase().includes(q) ||
-          s.who.toLowerCase().includes(q) ||
-          s.era.toLowerCase().includes(q)
-        );
-      });
-
-      const container = document.getElementById('libraryList');
-      if (filtered.length === 0) {
-        container.innerHTML = '<div class="empty-state">No matching Bible stories found.</div>';
-        return;
-      }
-
-      const ot = filtered.filter(s => s.testament === 'OT');
-      const nt = filtered.filter(s => s.testament === 'NT');
-      let html = '';
-
-      const rowHtml = s => `
-        <div class="story-row" onclick="openStoryById('${s.id}')">
-          <div>
-            <div class="row-title">${escapeHtml(s.title)}</div>
-            <div class="row-sub">${escapeHtml(s.ref)} • ${escapeHtml(s.era)}</div>
-          </div>
-          <div class="row-icons">
-            ${savedIds.includes(s.id) ? '<span class="status-dot saved" title="Saved">★</span>' : ''}
-            ${learnedIds.includes(s.id) ? '<span class="status-dot learned" title="Learned">✓</span>' : ''}
-          </div>
-        </div>
-      `;
-
-      if (ot.length) {
-        html += `<div class="group-heading">Old Testament (${ot.length})</div>` + ot.map(rowHtml).join('');
-      }
-      if (nt.length) {
-        html += `<div class="group-heading">New Testament (${nt.length})</div>` + nt.map(rowHtml).join('');
-      }
-      container.innerHTML = html;
-    }
-
-    function renderSaved() {
-      const count = learnedIds.length;
-      const total = STORIES.length;
-      const pct = Math.round((count / total) * 100);
-      document.getElementById('progressLabel').textContent = `${count} / ${total}`;
-      document.getElementById('progressPct').textContent = `${pct}% Complete`;
-      document.getElementById('progressFill').style.width = `${pct}%`;
-
-      const list = document.getElementById('savedList');
-      const savedStories = STORIES.filter(s => savedIds.includes(s.id));
-      if (!savedStories.length) {
-        list.innerHTML = '<div class="empty-state">Bookmark any story while swiping to revisit it here anytime.</div>';
-        return;
-      }
-      list.innerHTML = savedStories.map(s => `
-        <div class="story-row" onclick="openStoryById('${s.id}')">
-          <div>
-            <div class="row-title">${escapeHtml(s.title)}</div>
-            <div class="row-sub">${escapeHtml(s.ref)} • ${escapeHtml(s.era)}</div>
-          </div>
-          <div class="row-icons">
-            ${learnedIds.includes(s.id) ? '<span class="status-dot learned">✓</span>' : ''}
-            <span class="status-dot saved">★</span>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function handleReset() {
-      const btn = document.getElementById('resetBtn');
-      if (!btn.classList.contains('confirm')) {
-        btn.classList.add('confirm');
-        btn.textContent = 'Tap again to confirm reset';
-        clearTimeout(resetConfirmTimer);
-        resetConfirmTimer = setTimeout(() => {
-          btn.classList.remove('confirm');
-          btn.textContent = 'Reset All Progress & Bookmarks';
-        }, 3500);
-        return;
-      }
-      savedIds = [];
-      learnedIds = [];
-      localStorage.removeItem('selah_saved');
-      localStorage.removeItem('selah_learned');
-      btn.classList.remove('confirm');
-      btn.textContent = 'Reset All Progress & Bookmarks';
-      renderActiveCard();
-      renderLibrary();
-      renderSaved();
-      showToast('Progress cleared');
-    }
-
-    function switchTab(tab) {
-      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-      document.getElementById(`view-${tab}`).classList.add('active');
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+    const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    const initials = (name) => (name || "?").trim().split(/\s+/).slice(0, 2).map((n) => n[0]?.toUpperCase() || "").join("");
+    const pairIdFor = (a, b) => [a, b].sort().join("__");
+    const isDemo = () => !currentUser;
+    const activePrayedToday = () => {
+      if (isDemo()) return demoPrayedIdsToday;
+      privateState = normalizePrivate(privateState);
+      return privateState.prayedIdsToday;
+    };
 
     function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 1800);
+      if (toastTimer) clearTimeout(toastTimer);
+      toast = msg;
+      render(true);
+      toastTimer = setTimeout(() => { toast = null; render(true); }, 3400);
     }
 
-    function setupSwipe() {
-      const stage = document.getElementById('cardStage');
-      const card = document.getElementById('storyCard');
-      let startX = 0, startY = 0, dx = 0, dragging = false;
-
-      const onStart = (x, y) => {
-        startX = x; startY = y; dx = 0; dragging = true;
-        card.classList.add('dragging');
-      };
-      const onMove = (x, y) => {
-        if (!dragging) return;
-        dx = x - startX;
-        const dy = y - startY;
-        if (Math.abs(dy) > Math.abs(dx) * 1.4 && Math.abs(dx) < 25) return;
-        card.style.transform = `translateX(${dx * 0.45}px) rotate(${dx * 0.015}deg)`;
-      };
-      const onEnd = () => {
-        if (!dragging) return;
-        dragging = false;
-        card.classList.remove('dragging');
-        if (dx < -85) { shuffleStory(); }
-        else if (dx > 85) { prevStory(); }
-        else { card.style.transform = 'translateX(0) rotate(0)'; }
-      };
-
-      stage.addEventListener('touchstart', e => onStart(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
-      stage.addEventListener('touchmove', e => onMove(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
-      stage.addEventListener('touchend', onEnd);
+    function explainError(e) {
+      const code = e?.code || "";
+      if (code === "permission-denied") return "Firestore permission denied — publish the Firestore rules in Firebase Console.";
+      if (code === "auth/unauthorized-domain") return `Domain "${location.hostname}" is not authorized in Firebase Auth → Authorized domains.`;
+      return code || e?.message || "Something went wrong";
     }
 
-    init();
+    function clearListeners() {
+      unsubs.forEach((fn) => { try { fn(); } catch (_) {} });
+      unsubs = [];
+    }
+
+    function getConnectedFriends() {
+      if (isDemo()) return DEMO_FRIENDS;
+      const uid = currentUser.uid;
+      return friendshipDocs
+        .map((d) => (d.members || []).find((m) => m !== uid))
+        .filter(Boolean)
+        .map((otherUid) => friendProfilesMap.get(otherUid) || { uid: otherUid, email: "", displayName: "Friend" });
+    }
+
+    function getFriendPrayers() { return isDemo() ? demoFriendPrayers : friendPrayers; }
+    function getMyPrayers() { return isDemo() ? demoMyPrayers : myPrayers; }
+    function getHabits() { return isDemo() ? demoHabits : privateState.habits; }
+    function getNotes() { return isDemo() ? demoNotes : privateState.notes; }
+
+    async function subscribeFriendPrayers(friendUids) {
+      const prev = unsubs.filter((u) => u._kind === "friendPrayers");
+      prev.forEach((u) => { try { u(); } catch (_) {} });
+      unsubs = unsubs.filter((u) => u._kind !== "friendPrayers");
+
+      if (!friendUids.length) {
+        friendPrayers = [];
+        render();
+        return;
+      }
+      const buckets = new Map();
+      for (let i = 0; i < friendUids.length; i += 10) {
+        const chunk = friendUids.slice(i, i + 10);
+        const idx = i;
+        const q = dbMod.query(dbMod.collection(fbDb, "prayers"), dbMod.where("authorUid", "in", chunk));
+        const unsub = dbMod.onSnapshot(q, (snap) => {
+          buckets.set(idx, snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+          const merged = new Map();
+          buckets.forEach((items) => items.forEach((item) => merged.set(item.id, item)));
+          friendPrayers = Array.from(merged.values()).sort((a, b) => {
+            if (Boolean(b.urgent) !== Boolean(a.urgent)) return b.urgent ? 1 : -1;
+            return (b.createdAt || 0) - (a.createdAt || 0);
+          });
+          render();
+        }, (err) => { syncError = explainError(err); render(); });
+        unsub._kind = "friendPrayers";
+        unsubs.push(unsub);
+      }
+    }
+
+    async function attachRealtimeListeners(user) {
+      clearListeners();
+      const uid = user.uid;
+
+      unsubs.push(dbMod.onSnapshot(dbMod.doc(fbDb, "users", uid), (snap) => {
+        if (snap.exists() && snap.data().privateState) {
+          privateState = normalizePrivate(snap.data().privateState);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(privateState));
+          render();
+        }
+      }, (err) => { syncError = explainError(err); render(); }));
+
+      unsubs.push(dbMod.onSnapshot(
+        dbMod.query(dbMod.collection(fbDb, "friendships"), dbMod.where("members", "array-contains", uid)),
+        async (snap) => {
+          friendshipDocs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          const friendUids = friendshipDocs.map((d) => (d.members || []).find((m) => m !== uid)).filter(Boolean);
+          for (const fUid of friendUids) {
+            if (!friendProfilesMap.has(fUid)) {
+              const pSnap = await dbMod.getDoc(dbMod.doc(fbDb, "users_public", fUid));
+              if (pSnap.exists()) friendProfilesMap.set(fUid, pSnap.data());
+            }
+          }
+          await subscribeFriendPrayers(friendUids);
+          render();
+        },
+        (err) => { syncError = explainError(err); render(); }
+      ));
+
+      unsubs.push(dbMod.onSnapshot(
+        dbMod.query(dbMod.collection(fbDb, "friend_requests"), dbMod.where("toUid", "==", uid), dbMod.where("status", "==", "pending")),
+        (snap) => { incomingRequests = snap.docs.map((d) => ({ id: d.id, ...d.data() })); render(); },
+        (err) => { syncError = explainError(err); render(); }
+      ));
+
+      unsubs.push(dbMod.onSnapshot(
+        dbMod.query(dbMod.collection(fbDb, "friend_requests"), dbMod.where("fromUid", "==", uid), dbMod.where("status", "==", "pending")),
+        (snap) => { outgoingRequests = snap.docs.map((d) => ({ id: d.id, ...d.data() })); render(); },
+        (err) => { syncError = explainError(err); render(); }
+      ));
+
+      unsubs.push(dbMod.onSnapshot(
+        dbMod.query(dbMod.collection(fbDb, "prayers"), dbMod.where("authorUid", "==", uid)),
+        (snap) => {
+          myPrayers = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          render();
+        },
+        (err) => { syncError = explainError(err); render(); }
+      ));
+    }
+
+    async function initFirebase() {
+      if (location.protocol === "file:") {
+        authLoading = false;
+        syncError = "Serve over http:// or https:// for Google Sign-In.";
+        render(true);
+        return;
+      }
+      try {
+        const [{ initializeApp }, authLib, dbLib] = await Promise.all([
+          import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
+          import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"),
+          import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"),
+        ]);
+        const app = initializeApp(firebaseConfig);
+        fbAuth = authLib.getAuth(app);
+        fbDb = dbLib.getFirestore(app);
+        authMod = authLib; dbMod = dbLib; firebaseReady = true;
+
+        try { await authLib.setPersistence(fbAuth, authLib.browserLocalPersistence); } catch (_) {}
+
+        authLib.onAuthStateChanged(fbAuth, async (user) => {
+          currentUser = user;
+          authLoading = false;
+          syncError = "";
+          clearListeners();
+          if (!user) {
+            friendshipDocs = []; friendProfilesMap.clear(); incomingRequests = []; outgoingRequests = []; myPrayers = []; friendPrayers = [];
+            render(true);
+            return;
+          }
+          try {
+            const email = (user.email || "").trim().toLowerCase();
+            await dbLib.setDoc(
+              dbLib.doc(fbDb, "users_public", user.uid),
+              { uid: user.uid, email, displayName: user.displayName || email, photoURL: user.photoURL || "", updatedAt: Date.now() },
+              { merge: true }
+            );
+            await attachRealtimeListeners(user);
+          } catch (e) {
+            syncError = explainError(e);
+            render(true);
+          }
+        });
+      } catch (e) {
+        authLoading = false;
+        syncError = explainError(e);
+        render(true);
+      }
+    }
+
+    function inviteLink() {
+      const url = new URL(location.href);
+      if (currentUser?.email) url.searchParams.set("inviteBy", currentUser.email.toLowerCase());
+      return url.toString();
+    }
+
+    function mailtoInviteHref(email) {
+      const subject = encodeURIComponent("Join me on Selah — Let's pray together");
+      const body = encodeURIComponent(
+        `${currentUser?.displayName || "A friend"} invited you to connect on Selah.\n\nSign in with Google using ${email}:\n${inviteLink()}`
+      );
+      return `mailto:${encodeURIComponent(email)}?subject=${subject}&body=${body}`;
+    }
+
+    window.signInWithGoogle = async () => {
+      if (!firebaseReady) return showToast("Firebase not ready");
+      try {
+        await authMod.setPersistence(fbAuth, authMod.browserLocalPersistence);
+        await authMod.signInWithPopup(fbAuth, new authMod.GoogleAuthProvider());
+        showToast("Signed in");
+      } catch (e) { showToast(explainError(e)); }
+    };
+
+    window.signOutGoogle = async () => {
+      if (!firebaseReady) return;
+      clearListeners();
+      await authMod.signOut(fbAuth);
+      showToast("Signed out — viewing preview");
+    };
+
+    window.sendFriendRequestByEmail = async (e) => {
+      e.preventDefault();
+      if (isDemo()) return showToast("Sign in with Google to connect with real friends");
+      const email = new FormData(e.target).get("email").trim().toLowerCase();
+      if (!email) return;
+      if (email === (currentUser.email || "").toLowerCase()) return showToast("That is your own email");
+
+      try {
+        inviteEmailCandidate = "";
+        const qSnap = await dbMod.getDocs(
+          dbMod.query(dbMod.collection(fbDb, "users_public"), dbMod.where("email", "==", email))
+        );
+
+        let sentRequest = false;
+        if (!qSnap.empty) {
+          const target = qSnap.docs[0].data();
+          if (getConnectedFriends().some((f) => f.uid === target.uid)) {
+            return showToast("Already connected");
+          }
+          const reqId = pairIdFor(currentUser.uid, target.uid);
+          await dbMod.setDoc(dbMod.doc(fbDb, "friend_requests", reqId), {
+            fromUid: currentUser.uid,
+            fromEmail: (currentUser.email || "").toLowerCase(),
+            fromName: currentUser.displayName || currentUser.email,
+            toUid: target.uid,
+            toEmail: target.email,
+            toName: target.displayName || target.email,
+            status: "pending",
+            createdAt: Date.now()
+          });
+          sentRequest = true;
+        }
+
+        try {
+          await dbMod.addDoc(dbMod.collection(fbDb, "mail"), {
+            to: [email],
+            message: {
+              subject: `${currentUser.displayName || currentUser.email} invited you on Selah`,
+              text: `Join me on Selah to pray together: ${inviteLink()}`,
+              html: `<p><strong>${esc(currentUser.displayName || currentUser.email)}</strong> invited you to pray together on <strong>Selah</strong>.</p><p><a href="${esc(inviteLink())}">Open Selah &amp; Sign In</a></p>`
+            },
+            invitedByUid: currentUser.uid,
+            invitedByEmail: (currentUser.email || "").toLowerCase(),
+            createdAt: Date.now()
+          });
+        } catch (_) {}
+
+        if (!sentRequest) {
+          inviteEmailCandidate = email;
+          render(true);
+          return showToast("No Selah account yet — use Mail App Fallback");
+        }
+
+        modal = null;
+        render(true);
+        showToast(`Friend request sent to ${email}`);
+      } catch (err) {
+        showToast(explainError(err));
+      }
+    };
+
+    window.acceptFriendRequestById = async (reqId) => {
+      const req = incomingRequests.find((r) => r.id === reqId);
+      if (!req) return;
+      try {
+        await dbMod.setDoc(dbMod.doc(fbDb, "friendships", pairIdFor(req.fromUid, req.toUid)), {
+          members: [req.fromUid, req.toUid],
+          createdAt: Date.now()
+        });
+        await dbMod.deleteDoc(dbMod.doc(fbDb, "friend_requests", req.id));
+        showToast(`Connected with ${req.fromName || req.fromEmail}`);
+      } catch (err) { showToast(explainError(err)); }
+    };
+
+    window.declineFriendRequest = async (reqId) => {
+      try {
+        await dbMod.deleteDoc(dbMod.doc(fbDb, "friend_requests", reqId));
+        showToast("Request declined");
+      } catch (err) { showToast(explainError(err)); }
+    };
+
+    window.removeFriendship = async (friendUid) => {
+      openMenuId = null;
+      if (isDemo()) return showToast("Preview mode — sign in to manage friends");
+      try {
+        await dbMod.deleteDoc(dbMod.doc(fbDb, "friendships", pairIdFor(currentUser.uid, friendUid)));
+        showToast("Disconnected");
+      } catch (err) { showToast(explainError(err)); }
+    };
+
+    window.copyInviteLink = async () => {
+      try {
+        await navigator.clipboard.writeText(inviteLink());
+        showToast("Invite link copied");
+      } catch (_) { showToast(inviteLink()); }
+    };
+
+    function renderCommentsBlock(p, alwaysShowForm = false) {
+      const comments = Array.isArray(p.comments) ? p.comments : [];
+      const showForm = alwaysShowForm || Boolean(replyOpenIds[p.id]);
+      return `
+        <div class="comments">
+          <div class="comments-head">
+            <span class="comments-label">Encouragements (${comments.length})</span>
+            ${!alwaysShowForm ? `<button class="link-btn" type="button" onclick="toggleReplyForm('${p.id}')">${showForm ? "Cancel" : "+ Encourage"}</button>` : ""}
+          </div>
+          ${comments.length ? comments.map((c) => `
+            <div class="comment">
+              <strong>${esc(c.author || "Friend")}</strong> · ${esc(c.text || "")}
+              ${c.createdAt ? `<div class="comment-meta">${fmtTime(c.createdAt)}</div>` : ""}
+            </div>
+          `).join("") : (alwaysShowForm ? `<div style="font-size:12px;color:var(--text-muted)">Leave a short note of encouragement below.</div>` : "")}
+          ${showForm ? `
+            <form class="comment-form" onsubmit="addComment(event,'${p.id}')">
+              <input class="input" name="comment" placeholder="Write an encouragement…" required />
+              <button class="btn btn-primary btn-sm" type="submit">Send</button>
+            </form>
+            <div class="quick-chips">
+              ${QUICK_ENCOURAGEMENTS.map((q) => `<button class="quick-chip" type="button" onclick="sendQuickEncouragement('${p.id}','${esc(q)}')">${esc(q)}</button>`).join("")}
+            </div>
+          ` : ""}
+        </div>
+      `;
+    }
+
+    function renderDemoBanner() {
+      if (!isDemo() || authLoading) return "";
+      return `
+        <div class="demo-banner">
+          <span>Preview mode · demo prayers &amp; friends</span>
+          <button class="btn btn-primary btn-sm" type="button" onclick="signInWithGoogle()">Sign in</button>
+        </div>
+      `;
+    }
+
+    function renderPray() {
+      const friends = getConnectedFriends();
+      const prayers = getFriendPrayers();
+      const prayedTodaySet = new Set(activePrayedToday());
+      const habits = getHabits();
+      const today = todayKey();
+      const days = last7DayKeys();
+      const habitsDone = habits.filter((h) => h.history?.[today]).length;
+
+      const filtered = prayers.filter((p) =>
+        (categoryFilter === "All" || p.category === categoryFilter) &&
+        (!friendFilterUid || p.authorUid === friendFilterUid)
+      );
+      const unprayedQueue = filtered.filter((p) => p.status === "active" && !prayedTodaySet.has(p.id));
+      const prayedForToday = filtered.filter((p) => p.status === "active" && prayedTodaySet.has(p.id));
+      const answeredList = filtered.filter((p) => p.status === "answered");
+      const activeFriendObj = friendFilterUid ? friends.find((f) => f.uid === friendFilterUid) : null;
+
+      let focusBlock = `<div class="empty">${friends.length ? "You've prayed for every active request today. They reset tomorrow." : "Add friends by email in Friends to pray together."}</div>`;
+      if (unprayedQueue.length) {
+        const p = unprayedQueue[focusIdx % unprayedQueue.length];
+        focusBlock = `
+          <article class="focus-card ${p.urgent ? "urgent" : ""}">
+            <div class="card-author">
+              <div class="avatar">${initials(p.authorName || p.authorEmail)}</div>
+              <div style="cursor:pointer" onclick="filterByFriend('${p.authorUid}')">
+                <div class="author-name">${esc(p.authorName || p.authorEmail)}</div>
+                <div class="author-date">${fmtTime(p.createdAt)}${p.urgent ? " · Urgent" : ""}</div>
+              </div>
+              <span class="pill">${esc(p.category || "Peace")}</span>
+            </div>
+            <h2 class="focus-title">${esc(p.title)}</h2>
+            ${p.details ? `<p class="focus-body">${esc(p.details)}</p>` : ""}
+            <div class="card-footer">
+              <span>${p.amenCount || 0} prayed</span>
+              <span>${unprayedQueue.length} left today</span>
+            </div>
+            ${renderCommentsBlock(p, true)}
+          </article>
+          <div class="actions-row">
+            <button class="btn btn-secondary" type="button" onclick="skipPrayer()">Skip</button>
+            <button class="btn btn-primary" type="button" onclick="amenPrayer('${p.id}')">Amen</button>
+          </div>
+        `;
+      }
+
+      const miniPrayerCard = (p, badgeText, badgeClass, showUndo) => `
+        <div class="row-card">
+          <div class="row-top">
+            <div>
+              <div style="font-size:12px;color:var(--text-muted);margin-bottom:2px">${esc(p.authorName || p.authorEmail)} · ${fmtTime(p.createdAt)}</div>
+              <h3 class="row-title">${esc(p.title)}</h3>
+            </div>
+            <span class="pill ${badgeClass}">${badgeText}</span>
+          </div>
+          ${p.details ? `<p class="row-body">${esc(p.details)}</p>` : ""}
+          <div class="row-meta">
+            <span>${p.amenCount || 0} prayed</span>
+            ${showUndo ? `<button class="link-btn" style="margin-left:auto" type="button" onclick="unmarkPrayed('${p.id}')">Undo</button>` : ""}
+          </div>
+          ${renderCommentsBlock(p, false)}
+        </div>
+      `;
+
+      return `
+        <div class="top-meta"><h1 class="greeting">${greeting()}</h1><span class="date-label">${dateLabel()}</span></div>
+        <div class="metrics">
+          <div class="metric-pill"><div class="metric-val">${friends.length}</div><div class="metric-lbl">Friends</div></div>
+          <div class="metric-pill"><div class="metric-val">${prayedTodaySet.size}</div><div class="metric-lbl">Prayed Today</div></div>
+          <div class="metric-pill"><div class="metric-val">${habitsDone}/${habits.length}</div><div class="metric-lbl">Habits</div></div>
+        </div>
+        ${activeFriendObj ? `
+          <div class="demo-banner">
+            <span>Showing prayers from <strong>${esc(activeFriendObj.displayName || activeFriendObj.email)}</strong></span>
+            <button class="link-btn" type="button" onclick="filterByFriend('')">Clear</button>
+          </div>
+        ` : ""}
+        <div class="chips">
+          ${CATEGORIES.map((c) => `<button class="chip ${categoryFilter === c ? "active" : ""}" type="button" onclick="setCategory('${c}')">${c}</button>`).join("")}
+        </div>
+        ${focusBlock}
+        ${prayedForToday.length ? `
+          <div>
+            <div class="section-head"><span>Prayed For Today</span><span>Resets tomorrow</span></div>
+            <div class="stack">${prayedForToday.map((p) => miniPrayerCard(p, "Prayed", "prayed", true)).join("")}</div>
+          </div>
+        ` : ""}
+        ${answeredList.length ? `
+          <div>
+            <div class="section-head"><span>Answered Prayers</span><span>${answeredList.length}</span></div>
+            <div class="stack">${answeredList.map((p) => miniPrayerCard(p, "Answered", "answered", false)).join("")}</div>
+          </div>
+        ` : ""}
+        <div>
+          <div class="section-head"><span>Daily Habits</span><button class="section-link" type="button" onclick="openModal('habit')">+ Habit</button></div>
+          <div class="stack">
+            ${habits.length ? habits.map((h) => {
+              const isDone = Boolean(h.history?.[today]);
+              return `
+                <div class="habit-item ${isDone ? "done" : ""}" onclick="toggleHabit('${h.id}')">
+                  <div class="habit-box">${isDone ? "✓" : ""}</div>
+                  <div style="flex:1;min-width:0">
+                    <div class="habit-name">${esc(h.name)}</div>
+                    <div class="dots">${days.map((d) => `<span class="dot ${h.history?.[d] ? "on" : ""}"></span>`).join("")}</div>
+                  </div>
+                  <button class="menu-btn" type="button" onclick="event.stopPropagation();removeHabit('${h.id}')">✕</button>
+                </div>
+              `;
+            }).join("") : `<div class="empty">No habits yet.</div>`}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMine() {
+      const list = getMyPrayers();
+      const notes = getNotes();
+      const active = list.filter((p) => p.status === "active");
+      const answered = list.filter((p) => p.status === "answered");
+
+      const prayerCard = (p) => {
+        const note = privateState.privatePrayerNotes?.[p.id] || "";
+        return `
+          <div class="row-card">
+            <div class="row-top"><h3 class="row-title">${esc(p.title)}</h3><button class="menu-btn" type="button" onclick="toggleMenu(event,'p_${p.id}')">•••</button></div>
+            ${p.details ? `<p class="row-body">${esc(p.details)}</p>` : ""}
+            ${note ? `<div class="private-note" style="margin-top:9px">Private: ${esc(note)}</div>` : ""}
+            <div class="row-meta">
+              <span class="pill ${p.status === "answered" ? "answered" : ""}">${p.status === "answered" ? "Answered" : esc(p.category)}</span>
+              ${p.urgent ? `<span class="pill">Urgent</span>` : ""}
+              <span>${p.amenCount || 0} prayed</span>
+            </div>
+            ${renderCommentsBlock(p, false)}
+            ${openMenuId === "p_" + p.id ? `<div class="menu" onclick="event.stopPropagation()"><button type="button" onclick="openEditPrayer('${p.id}')">Edit</button><button type="button" onclick="setPrayerStatus('${p.id}','${p.status === "answered" ? "active" : "answered"}')">${p.status === "answered" ? "Reopen" : "Mark Answered"}</button><button class="danger" type="button" onclick="deletePrayer('${p.id}')">Delete</button></div>` : ""}
+          </div>
+        `;
+      };
+
+      return `
+        <div>
+          <div class="section-head"><span>My Active Prayers</span><button class="section-link" type="button" onclick="openModal('prayer')">+ Prayer</button></div>
+          <div class="stack">${active.length ? active.map(prayerCard).join("") : `<div class="empty">No active prayers yet. Tap + New to share one.</div>`}</div>
+        </div>
+        <div>
+          <div class="section-head"><span>Personal Notes</span><button class="section-link" type="button" onclick="openModal('note')">+ Note</button></div>
+          <div class="stack">
+            ${notes.length ? notes.map((n) => `
+              <div class="row-card">
+                <div class="row-top"><h3 class="row-title">${esc(n.title || "Note")}</h3><button class="menu-btn" type="button" onclick="toggleMenu(event,'n_${n.id}')">•••</button></div>
+                <p class="row-body">${esc(n.body)}</p>
+                <div class="row-meta"><span>${esc(n.createdAt || "")}</span></div>
+                ${openMenuId === "n_" + n.id ? `<div class="menu" onclick="event.stopPropagation()"><button class="danger" type="button" onclick="deleteNote('${n.id}')">Delete</button></div>` : ""}
+              </div>
+            `).join("") : `<div class="empty">No notes yet.</div>`}
+          </div>
+        </div>
+        ${answered.length ? `<div><div class="section-head"><span>Answered</span><span>${answered.length}</span></div><div class="stack">${answered.map(prayerCard).join("")}</div></div>` : ""}
+      `;
+    }
+
+    function renderFriends() {
+      const friends = getConnectedFriends();
+      const q = friendSearch.trim().toLowerCase();
+      const filtered = friends.filter((f) => !q || (f.displayName || "").toLowerCase().includes(q) || (f.email || "").toLowerCase().includes(q));
+      const inviteParam = new URLSearchParams(location.search).get("inviteBy");
+
+      return `
+        ${!isDemo() && inviteParam && inviteParam !== (currentUser?.email || "").toLowerCase() ? `
+          <div class="row-card" style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+            <div style="font-size:13px">Invited by <strong>${esc(inviteParam)}</strong></div>
+            <button class="btn btn-primary btn-sm" type="button" onclick="openModal('friend','${esc(inviteParam)}')">Connect</button>
+          </div>
+        ` : ""}
+        <div style="display:flex;gap:8px">
+          <input class="input" placeholder="Search friends…" value="${esc(friendSearch)}" oninput="setSearch(this.value)" />
+          <button class="btn btn-primary btn-sm" type="button" onclick="openModal('friend')">Add</button>
+          <button class="btn btn-secondary btn-sm" type="button" onclick="copyInviteLink()">Link</button>
+        </div>
+        ${!isDemo() && incomingRequests.length ? `
+          <div>
+            <div class="section-head"><span>Pending Requests</span><span>${incomingRequests.length}</span></div>
+            <div class="stack">
+              ${incomingRequests.map((r) => `
+                <div class="friend-item">
+                  <div style="min-width:0;flex:1"><div class="author-name">${esc(r.fromName || r.fromEmail)}</div><div class="author-date">${esc(r.fromEmail)}</div></div>
+                  <div style="display:flex;gap:6px">
+                    <button class="btn btn-primary btn-sm" type="button" onclick="acceptFriendRequestById('${r.id}')">Accept</button>
+                    <button class="btn btn-secondary btn-sm" type="button" onclick="declineFriendRequest('${r.id}')">Decline</button>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        ` : ""}
+        ${!isDemo() && outgoingRequests.length ? `
+          <div>
+            <div class="section-head"><span>Sent Requests</span><span>${outgoingRequests.length}</span></div>
+            <div class="stack">${outgoingRequests.map((r) => `<div class="friend-item"><div><div class="author-name">${esc(r.toEmail)}</div><div class="author-date">Pending</div></div></div>`).join("")}</div>
+          </div>
+        ` : ""}
+        <div>
+          <div class="section-head"><span>Friends on Selah</span><span>${filtered.length}</span></div>
+          <div class="stack">
+            ${filtered.length ? filtered.map((f) => {
+              const count = getFriendPrayers().filter((p) => p.authorUid === f.uid).length;
+              return `
+                <div class="friend-item" style="position:relative">
+                  <div class="friend-left" onclick="openFriendDetail('${f.uid}')">
+                    <div class="avatar">${initials(f.displayName || f.email)}</div>
+                    <div style="min-width:0">
+                      <div class="author-name">${esc(f.displayName || f.email)}</div>
+                      <div class="author-date">${esc(f.email || "")}${count ? ` · ${count} prayer${count === 1 ? "" : "s"}` : ""}</div>
+                    </div>
+                  </div>
+                  ${!isDemo() ? `<button class="menu-btn" type="button" onclick="toggleMenu(event,'f_${f.uid}')">•••</button>` : ""}
+                  ${openMenuId === "f_" + f.uid ? `<div class="menu" onclick="event.stopPropagation()"><button class="danger" type="button" onclick="removeFriendship('${f.uid}')">Disconnect</button></div>` : ""}
+                </div>
+              `;
+            }).join("") : `<div class="empty">No friends connected yet.</div>`}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderModal() {
+      if (!modal) return "";
+      const close = `onclick="closeModal()"`;
+      const stop = `onclick="event.stopPropagation()"`;
+      if (modal.type === "quickAdd") {
+        return `<div class="overlay" ${close}><div class="sheet" ${stop}><div class="handle"></div><div class="sheet-head"><h2 class="sheet-title">Create</h2><button class="icon-btn" type="button" ${close}>✕</button></div><div class="stack"><button class="btn btn-primary" type="button" onclick="openModal('prayer')">Share Prayer Request</button><button class="btn btn-secondary" type="button" onclick="openModal('note')">Personal Note</button><button class="btn btn-secondary" type="button" onclick="openModal('habit')">Daily Habit</button><button class="btn btn-secondary" type="button" onclick="openModal('friend')">Invite Friend by Email</button></div></div></div>`;
+      }
+      if (modal.type === "account") {
+        const isDark = (document.documentElement.getAttribute("data-theme") || "dark") === "dark";
+        return `
+          <div class="overlay" ${close}>
+            <div class="sheet" ${stop}>
+              <div class="handle"></div>
+              <div class="sheet-head">
+                <h2 class="sheet-title">Account</h2>
+                <button class="icon-btn" type="button" ${close}>✕</button>
+              </div>
+              ${currentUser
+                ? `<div class="setting-row"><span style="overflow:hidden;text-overflow:ellipsis">${esc(currentUser.email)}</span><button class="btn btn-secondary btn-sm" type="button" onclick="signOutGoogle()">Sign out</button></div>`
+                : `<button class="btn btn-primary" style="width:100%;margin-bottom:10px" type="button" onclick="signInWithGoogle()">Sign in with Google</button>`}
+              <div class="setting-row">
+                <span>Theme</span>
+                <button class="btn btn-secondary btn-sm" type="button" onclick="toggleTheme()">${isDark ? "Light" : "Dark"}</button>
+              </div>
+              <button class="btn btn-secondary btn-sm" style="width:100%" type="button" onclick="exportBackup()">Export Backup (JSON)</button>
+              <div class="account-disclaimer">
+                Selah &bull; Created by vLin (&copy; 2026). Selah is designed to support your personal prayer and reflection time. It is not a substitute for professional medical, mental health, or pastoral counseling.
+              </div>
+            </div>
+          </div>
+        `;
+      }
+      if (modal.type === "prayer") {
+        const p = modal.item || { title: "", details: "", category: "Peace", urgent: false };
+        const priv = modal.item ? (privateState.privatePrayerNotes?.[p.id] || "") : "";
+        return `<div class="overlay" ${close}><div class="sheet" ${stop}><div class="handle"></div><div class="sheet-head"><h2 class="sheet-title">${modal.item ? "Edit" : "New"} Prayer</h2><button class="icon-btn" type="button" ${close}>✕</button></div><form onsubmit="savePrayer(event,${modal.item ? `'${p.id}'` : "null"})"><div class="field"><label class="label">Request</label><input class="input" name="title" value="${esc(p.title)}" required /></div><div class="field"><label class="label">Details (visible to friends)</label><textarea class="textarea" name="details">${esc(p.details || "")}</textarea></div><div class="field"><label class="label">Private Note (only you)</label><textarea class="textarea" name="privateNote">${esc(priv)}</textarea></div><div class="field"><label class="label">Category</label><select class="select" name="category">${PRAYER_CATEGORIES.map((c) => `<option ${p.category === c ? "selected" : ""}>${c}</option>`).join("")}</select></div><label class="setting-row" style="cursor:pointer"><span>Mark as urgent (surfaces first)</span><input type="checkbox" name="urgent" ${p.urgent ? "checked" : ""} /></label><button class="btn btn-primary" style="width:100%" type="submit">${modal.item ? "Save Changes" : "Share with Friends"}</button></form></div></div>`;
+      }
+      if (modal.type === "note") {
+        return `<div class="overlay" ${close}><div class="sheet" ${stop}><div class="handle"></div><div class="sheet-head"><h2 class="sheet-title">New Note</h2><button class="icon-btn" type="button" ${close}>✕</button></div><form onsubmit="saveNote(event)"><div class="field"><label class="label">Title</label><input class="input" name="title" placeholder="Optional" /></div><div class="field"><label class="label">Note</label><textarea class="textarea" name="body" required></textarea></div><button class="btn btn-primary" style="width:100%" type="submit">Save</button></form></div></div>`;
+      }
+      if (modal.type === "habit") {
+        return `<div class="overlay" ${close}><div class="sheet" ${stop}><div class="handle"></div><div class="sheet-head"><h2 class="sheet-title">New Habit</h2><button class="icon-btn" type="button" ${close}>✕</button></div><form onsubmit="saveHabit(event)"><div class="field"><label class="label">Habit</label><input class="input" name="name" placeholder="e.g., Pray for friends" required /></div><button class="btn btn-primary" style="width:100%" type="submit">Add</button></form></div></div>`;
+      }
+      if (modal.type === "friend") {
+        return `<div class="overlay" ${close}><div class="sheet" ${stop}><div class="handle"></div><div class="sheet-head"><h2 class="sheet-title">Invite &amp; Connect</h2><button class="icon-btn" type="button" ${close}>✕</button></div><form onsubmit="sendFriendRequestByEmail(event)"><div class="field"><label class="label">Friend's Email</label><input class="input" name="email" type="email" value="${esc(inviteEmailCandidate)}" placeholder="friend@gmail.com" required /></div><button class="btn btn-primary" style="width:100%" type="submit">Send Request</button></form>${inviteEmailCandidate ? `<div style="margin-top:12px"><a class="btn btn-secondary" style="width:100%" href="${mailtoInviteHref(inviteEmailCandidate)}">Open Mail App Fallback</a></div>` : ""}</div></div>`;
+      }
+      if (modal.type === "friendDetail") {
+        const f = getConnectedFriends().find((x) => x.uid === modal.uid);
+        const list = getFriendPrayers().filter((p) => p.authorUid === modal.uid);
+        return `<div class="overlay" ${close}><div class="sheet" ${stop}><div class="handle"></div><div class="sheet-head"><h2 class="sheet-title">${esc(f?.displayName || f?.email || "Friend")}</h2><button class="icon-btn" type="button" ${close}>✕</button></div><div class="stack">${list.length ? list.map((p) => `<div class="row-card"><h3 class="row-title">${esc(p.title)}</h3>${p.details ? `<p class="row-body">${esc(p.details)}</p>` : ""}<div class="row-meta"><span class="pill ${p.status === "answered" ? "answered" : ""}">${p.status === "answered" ? "Answered" : esc(p.category)}</span><span>${p.amenCount || 0} prayed</span></div>${renderCommentsBlock(p, true)}</div>`).join("") : `<div class="empty">No shared prayers yet.</div>`}</div></div></div>`;
+      }
+      return "";
+    }
+
+    function isTypingInMain() {
+      const el = document.activeElement;
+      return Boolean(el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA") && el.closest(".main"));
+    }
+
+    function render(force = false) {
+      if (!force && isTypingInMain()) {
+        deferredRender = true;
+        return;
+      }
+      deferredRender = false;
+      document.getElementById("app").innerHTML = `
+        <header class="header">
+          <span class="brand-title">Selah</span>
+          <div class="header-actions">
+            <button class="icon-btn" type="button" aria-label="Account" onclick="openModal('account')">
+              ${currentUser?.photoURL
+                ? `<img src="${esc(currentUser.photoURL)}" alt="" />`
+                : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`}
+            </button>
+            <button class="add-btn" type="button" aria-label="Create" onclick="openModal('quickAdd')">+ New</button>
+          </div>
+        </header>
+        <main class="main" onclick="closeMenu()">
+          ${renderDemoBanner()}
+          ${syncError ? `<div class="error-banner">${esc(syncError)}</div>` : ""}
+          ${activeTab === "pray" ? renderPray() : activeTab === "mine" ? renderMine() : renderFriends()}
+        </main>
+        <nav class="tab-dock" aria-label="Main navigation">
+          <button class="tab-btn ${activeTab === "pray" ? "active" : ""}" type="button" onclick="setTab('pray')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/></svg>
+            <span>Pray</span>
+          </button>
+          <button class="tab-btn ${activeTab === "mine" ? "active" : ""}" type="button" onclick="setTab('mine')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+            <span>My Notes</span>
+          </button>
+          <button class="tab-btn ${activeTab === "friends" ? "active" : ""}" type="button" onclick="setTab('friends')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>Friends${!isDemo() && incomingRequests.length ? `<span class="badge-dot">${incomingRequests.length}</span>` : ""}</span>
+          </button>
+        </nav>
+        ${renderModal()}
+        ${toast ? `<div class="toast">${esc(toast)}</div>` : ""}
+      `;
+    }
+
+    document.addEventListener("focusout", () => {
+      if (deferredRender) setTimeout(() => { if (!isTypingInMain()) render(true); }, 60);
+    });
+
+    window.setTab = (t) => { activeTab = t; openMenuId = null; render(true); };
+    window.setCategory = (c) => { categoryFilter = c; focusIdx = 0; render(true); };
+    window.filterByFriend = (uid) => { friendFilterUid = uid; focusIdx = 0; render(true); };
+    window.toggleReplyForm = (id) => { replyOpenIds[id] = !replyOpenIds[id]; render(true); };
+    window.openModal = (type, email = "") => { inviteEmailCandidate = email; modal = { type }; render(true); };
+    window.openEditPrayer = (id) => { openMenuId = null; const p = getMyPrayers().find((x) => x.id === id); if (p) modal = { type: "prayer", item: p }; render(true); };
+    window.openFriendDetail = (uid) => { openMenuId = null; modal = { type: "friendDetail", uid }; render(true); };
+    window.closeModal = () => { modal = null; render(true); };
+    window.toggleMenu = (e, k) => { e.stopPropagation(); openMenuId = openMenuId === k ? null : k; render(true); };
+    window.closeMenu = () => { if (openMenuId) { openMenuId = null; render(true); } };
+    window.setSearch = (v) => { friendSearch = v; render(true); };
+    window.skipPrayer = () => { focusIdx += 1; render(true); };
+    window.toggleTheme = () => { const next = (document.documentElement.getAttribute("data-theme") || "dark") === "dark" ? "light" : "dark"; document.documentElement.setAttribute("data-theme", next); localStorage.setItem(THEME_KEY, next); render(true); };
+
+    window.savePrayer = async (e, editId) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const title = fd.get("title").trim();
+      const details = fd.get("details").trim();
+      const privateNote = fd.get("privateNote").trim();
+      const category = fd.get("category");
+      const urgent = fd.get("urgent") === "on";
+      if (!title) return;
+
+      if (isDemo()) {
+        if (editId) {
+          const p = demoMyPrayers.find((x) => x.id === editId);
+          if (p) Object.assign(p, { title, details, category, urgent });
+        } else {
+          demoMyPrayers.unshift({ id: "demo_" + Date.now(), authorUid: "demo_me", authorName: "You (Demo)", title, details, category, urgent, status: "active", amenCount: 0, comments: [], createdAt: Date.now() });
+        }
+        modal = null; activeTab = "mine"; render(true);
+        return showToast("Saved locally (sign in to sync)");
+      }
+
+      try {
+        if (editId) {
+          await dbMod.updateDoc(dbMod.doc(fbDb, "prayers", editId), { title, details, category, urgent });
+          if (privateNote) privateState.privatePrayerNotes[editId] = privateNote;
+          else delete privateState.privatePrayerNotes[editId];
+          savePrivate();
+        } else {
+          const ref = await dbMod.addDoc(dbMod.collection(fbDb, "prayers"), {
+            authorUid: currentUser.uid,
+            authorEmail: (currentUser.email || "").toLowerCase(),
+            authorName: currentUser.displayName || currentUser.email,
+            title, details, category, urgent,
+            status: "active",
+            amenCount: 0,
+            comments: [],
+            createdAt: Date.now()
+          });
+          if (privateNote) { privateState.privatePrayerNotes[ref.id] = privateNote; savePrivate(); }
+        }
+        modal = null; activeTab = "mine";
+        showToast(editId ? "Prayer updated" : "Prayer shared");
+      } catch (err) { showToast(explainError(err)); }
+    };
+
+    window.setPrayerStatus = async (id, status) => {
+      openMenuId = null;
+      if (isDemo()) { const p = demoMyPrayers.find((x) => x.id === id); if (p) p.status = status; render(true); return showToast("Updated"); }
+      try { await dbMod.updateDoc(dbMod.doc(fbDb, "prayers", id), { status }); showToast(status === "answered" ? "Marked answered" : "Reopened"); } catch (e) { showToast(explainError(e)); }
+    };
+
+    window.deletePrayer = async (id) => {
+      openMenuId = null;
+      if (isDemo()) { demoMyPrayers = demoMyPrayers.filter((x) => x.id !== id); render(true); return showToast("Deleted"); }
+      try { await dbMod.deleteDoc(dbMod.doc(fbDb, "prayers", id)); delete privateState.privatePrayerNotes[id]; savePrivate(); showToast("Deleted"); } catch (e) { showToast(explainError(e)); }
+    };
+
+    window.amenPrayer = async (id) => {
+      const p = getFriendPrayers().find((x) => x.id === id);
+      if (!p) return;
+      if (isDemo()) {
+        p.amenCount = (p.amenCount || 0) + 1;
+        if (!demoPrayedIdsToday.includes(id)) demoPrayedIdsToday.push(id);
+        render(true);
+        return showToast("Amen — moved to Prayed For Today");
+      }
+      try {
+        await dbMod.updateDoc(dbMod.doc(fbDb, "prayers", id), { amenCount: (p.amenCount || 0) + 1 });
+        privateState = normalizePrivate(privateState);
+        privateState.prayedIdsToday = Array.from(new Set([...privateState.prayedIdsToday, id]));
+        savePrivate();
+        render(true);
+        showToast("Amen — moved to Prayed For Today");
+      } catch (e) { showToast(explainError(e)); }
+    };
+
+    window.unmarkPrayed = (id) => {
+      if (isDemo()) { demoPrayedIdsToday = demoPrayedIdsToday.filter((x) => x !== id); render(true); return showToast("Returned to queue"); }
+      privateState = normalizePrivate(privateState);
+      privateState.prayedIdsToday = privateState.prayedIdsToday.filter((x) => x !== id);
+      savePrivate();
+      render(true);
+      showToast("Returned to queue");
+    };
+
+    async function submitEncouragement(id, text) {
+      const target = getFriendPrayers().find((x) => x.id === id) || getMyPrayers().find((x) => x.id === id);
+      if (!text || !target) return;
+      const entry = {
+        author: isDemo() ? "You (Demo)" : (currentUser.displayName || currentUser.email),
+        text,
+        createdAt: Date.now()
+      };
+      if (isDemo()) {
+        target.comments = [...(target.comments || []), entry];
+        replyOpenIds[id] = false;
+        render(true);
+        return showToast("Encouragement added");
+      }
+      try {
+        const next = [...(target.comments || []), entry];
+        await dbMod.updateDoc(dbMod.doc(fbDb, "prayers", id), { comments: next });
+        replyOpenIds[id] = false;
+        showToast("Encouragement sent");
+      } catch (err) { showToast(explainError(err)); }
+    }
+
+    window.addComment = async (e, id) => {
+      e.preventDefault();
+      const text = e.target.comment.value.trim();
+      e.target.reset();
+      await submitEncouragement(id, text);
+    };
+
+    window.sendQuickEncouragement = async (id, text) => {
+      await submitEncouragement(id, text);
+    };
+
+    window.saveNote = (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const item = { id: "n" + Date.now(), title: fd.get("title").trim() || "Note", body: fd.get("body").trim(), createdAt: dateLabel() };
+      if (isDemo()) demoNotes.unshift(item);
+      else { privateState.notes.unshift(item); savePrivate(); }
+      modal = null; render(true); showToast("Note saved");
+    };
+
+    window.deleteNote = (id) => {
+      openMenuId = null;
+      if (isDemo()) demoNotes = demoNotes.filter((x) => x.id !== id);
+      else { privateState.notes = privateState.notes.filter((x) => x.id !== id); savePrivate(); }
+      render(true); showToast("Note deleted");
+    };
+
+    window.saveHabit = (e) => {
+      e.preventDefault();
+      const item = { id: "h" + Date.now(), name: new FormData(e.target).get("name").trim(), history: {} };
+      if (isDemo()) demoHabits.push(item);
+      else { privateState.habits.push(item); savePrivate(); }
+      modal = null; render(true); showToast("Habit added");
+    };
+
+    window.toggleHabit = (id) => {
+      const h = getHabits().find((x) => x.id === id);
+      if (!h) return;
+      h.history = h.history || {};
+      h.history[todayKey()] = !h.history[todayKey()];
+      if (!isDemo()) savePrivate();
+      render(true);
+    };
+
+    window.removeHabit = (id) => {
+      if (isDemo()) demoHabits = demoHabits.filter((x) => x.id !== id);
+      else { privateState.habits = privateState.habits.filter((x) => x.id !== id); savePrivate(); }
+      render(true);
+    };
+
+    window.exportBackup = () => {
+      const payload = { exportedAt: new Date().toISOString(), privateState, myPrayers: getMyPrayers() };
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
+      a.download = "selah-backup.json";
+      a.click();
+      showToast("Backup exported");
+    };
+
+    document.documentElement.setAttribute("data-theme", localStorage.getItem(THEME_KEY) || "dark");
+    render(true);
+    initFirebase();
   </script>
 </body>
 </html>
