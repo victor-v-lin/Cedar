@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta id="metaThemeColor" name="theme-color" content="#0D0D0F" />
-  <title>Selah Stories — 51 One-Page Bible Guides</title>
+  <title>Cedar Stories — 51 One-Page Bible Guides</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -769,7 +769,7 @@
   <header class="app-header">
     <div class="header-inner">
       <div class="brand">
-        <div class="brand-title">Selah Stories</div>
+        <div class="brand-title">Cedar Stories</div>
         <div class="brand-sub">51 One-Page Bible Guides</div>
       </div>
       <div class="header-actions">
@@ -1743,14 +1743,14 @@
     ];
 
     let currentIndex = 0;
-    let translation = localStorage.getItem('selah_trans') || 'esv';
-    let savedIds = JSON.parse(localStorage.getItem('selah_saved') || '[]');
-    let learnedIds = JSON.parse(localStorage.getItem('selah_learned') || '[]');
+    let translation = localStorage.getItem('Cedar_trans') || 'esv';
+    let savedIds = JSON.parse(localStorage.getItem('Cedar_saved') || '[]');
+    let learnedIds = JSON.parse(localStorage.getItem('Cedar_learned') || '[]');
     let currentFilter = 'all';
     let resetConfirmTimer = null;
 
     function init() {
-      const savedTheme = localStorage.getItem('selah_theme') || 'dark';
+      const savedTheme = localStorage.getItem('Cedar_theme') || 'dark';
       applyTheme(savedTheme);
       updateTransButtons();
       currentIndex = Math.floor(Math.random() * STORIES.length);
@@ -1775,7 +1775,7 @@
         meta.setAttribute('content', '#0D0D0F');
         icon.innerHTML = '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
       }
-      localStorage.setItem('selah_theme', mode);
+      localStorage.setItem('Cedar_theme', mode);
     }
 
     function toggleTheme() {
@@ -1785,7 +1785,7 @@
 
     function setTranslation(t) {
       translation = t;
-      localStorage.setItem('selah_trans', t);
+      localStorage.setItem('Cedar_trans', t);
       updateTransButtons();
       renderActiveCard();
     }
@@ -1946,7 +1946,7 @@
         savedIds.push(id);
         showToast('Saved to Bookmarks');
       }
-      localStorage.setItem('selah_saved', JSON.stringify(savedIds));
+      localStorage.setItem('Cedar_saved', JSON.stringify(savedIds));
       renderActiveCard();
       renderLibrary();
       renderSaved();
@@ -1961,7 +1961,7 @@
         learnedIds.push(id);
         showToast('Marked as Learned');
       }
-      localStorage.setItem('selah_learned', JSON.stringify(learnedIds));
+      localStorage.setItem('Cedar_learned', JSON.stringify(learnedIds));
       renderActiveCard();
       renderLibrary();
       renderSaved();
@@ -2063,8 +2063,8 @@
       }
       savedIds = [];
       learnedIds = [];
-      localStorage.removeItem('selah_saved');
-      localStorage.removeItem('selah_learned');
+      localStorage.removeItem('Cedar_saved');
+      localStorage.removeItem('Cedar_learned');
       btn.classList.remove('confirm');
       btn.textContent = 'Reset All Progress & Bookmarks';
       renderActiveCard();
