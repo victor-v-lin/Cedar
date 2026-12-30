@@ -1,9 +1,19 @@
 # Cedar
 
-75 short Bible stories for new Christians: a 15-story "Start Here" path, full key verses (BSB and KJV, both public domain), and private notes. Plain HTML, CSS and JavaScript; no build step.
+75 short Bible stories for new Christians, the whole Bible with highlights, notes and related verses, and a full Traditional Chinese version. Part of the vLin family of apps. Plain HTML, CSS and JavaScript; no build step.
 
-- `js/stories.js`: story content, in Bible order
-- `js/verses.js`: verse text, from github.com/scrollmapper/bible_databases
-- `sw.js`: offline cache; bump the version there and the `?v=` in `index.html` when files change
-- `js/firebase-config.js`: Firebase web config; sign-in stays hidden until it is filled in
-- `js/auth.js`: Google and email/password sign-in. The site's domain must be listed in Firebase under Authentication > Settings > Authorized domains
+- `js/config.js`: **donation links** (PayPal, GitHub Sponsors) and the other vLin apps. The support buttons stay hidden until a link is filled in
+- `js/stories.js`, `js/stories-zh.js`: story content in English and Traditional Chinese, matched by id
+- `js/i18n.js`: interface text. The English wording is the key
+- `js/bible.js`: book list, reading references such as "John 3:16", loading and offline downloads
+- `js/verses.js`: key verse text in all three versions
+- `data/`: Bible text and related verses, one file per book. Rebuild with `tools/build-bible.py`
+- `js/firebase-config.js`, `js/auth.js`: Google and email/password sign-in. The site's domain must be listed in Firebase under Authentication > Settings > Authorized domains
+- `sw.js`: offline cache
+
+**When you change any file,** raise `V` in `sw.js` and every `?v=` in `index.html` and `manifest.webmanifest` to the same new number, or people will keep seeing the old copy. When `data/` changes, also rename `cedar-bible-1` in `sw.js` and `js/bible.js`.
+
+## Sources
+
+- Berean Standard Bible, King James Version and Chinese Union Version (和合本, 1919): public domain, from github.com/scrollmapper/bible_databases
+- Related verses: [OpenBible.info](https://www.openbible.info/labs/cross-references/), CC BY

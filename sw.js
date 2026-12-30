@@ -1,25 +1,42 @@
-const CACHE = 'cedar-v3';
-const ASSETS = ['./', 'css/app.css', 'js/verses.js', 'js/stories.js', 'js/firebase-config.js', 'js/auth.js', 'js/app.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png'];
+// Raise V here and every ?v= in index.html together when any file changes.
+const V = 4;
+const CACHE = `cedar-v${V}`;
+const BIBLE = 'cedar-bible-1'; // Same name in js/bible.js. Kept between app updates.
+const ASSETS = ['./', `manifest.webmanifest?v=${V}`, 'icons/icon.svg', `icons/home-180.png?v=${V}`,
+  ...['css/app.css', 'js/config.js', 'js/i18n.js', 'js/bible.js', 'js/verses.js', 'js/stories.js', 'js/stories-zh.js', 'js/firebase-config.js', 'js/auth.js', 'js/app.js'].map(f => `${f}?v=${V}`)];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k.startsWith('cedar-') && k !== CACHE).map(k => caches.delete(k))))
+    .then(keys => Promise.all(keys.filter(k => k.startsWith('cedar-') && k !== CACHE && k !== BIBLE).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
-// Network first so updates show right away; cache is the offline fallback.
+async function cacheFirst(name, request) {
+  const cache = await caches.open(name);
+  const hit = await cache.match(request);
+  if (hit) return hit;
+  const res = await fetch(request);
+  if (res.ok) await cache.put(request, res.clone()).catch(() => {});
+  return res;
+}
+
+// The page itself comes from the network so updates show right away, but a slow connection never holds it up.
+async function page(request) {
+  const cache = await caches.open(CACHE);
+  const saved = await cache.match('./');
+  const fresh = fetch(request).then(res => { if (res.ok) cache.put('./', res.clone()).catch(() => {}); return res; });
+  if (!saved) return fresh;
+  fresh.catch(() => {});
+  return Promise.race([fresh.catch(() => saved), new Promise(r => setTimeout(r, 2500, saved))]);
+}
+
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
-  if (e.request.method !== 'GET' || url.origin !== location.origin) return;
-  e.respondWith(fetch(e.request).then(res => {
-    if (res.ok) {
-      const copy = res.clone();
-      e.waitUntil(caches.open(CACHE).then(c => c.put(e.request, copy)));
-    }
-    return res;
-  }).catch(() => caches.match(e.request, { ignoreSearch: true })));
+  if (e.request.method !== 'GET' || url.origin !== location.origin || !url.href.startsWith(registration.scope)) return;
+  if (e.request.mode === 'navigate') e.respondWith(page(e.request));
+  else e.respondWith(cacheFirst(url.href.startsWith(registration.scope + 'data/') ? BIBLE : CACHE, e.request));
 });

@@ -19,7 +19,7 @@
         const [app, authSdk] = await Promise.all([import(SDK + 'firebase-app.js'), import(SDK + 'firebase-auth.js')]);
         sdk = authSdk;
         auth = sdk.getAuth(app.initializeApp(config));
-        auth.useDeviceLanguage();
+        auth.languageCode = window.CedarText?.lang === 'zh' ? 'zh-TW' : 'en'; // Language of the emails it sends.
         sdk.onAuthStateChanged(auth, user => {
           api.user = user && { name: user.displayName || '', email: user.email || '' };
           api.status = 'ready';
@@ -72,6 +72,12 @@
   });
   api.signOut = () => attempt(() => sdk.signOut(auth));
 
-  window.addEventListener('online', load);
-  load();
+  // Loaded only when the Me or sign-in screen opens, so the rest of the app starts faster.
+  let wanted = false;
+  api.load = () => {
+    wanted = true;
+    if (auth) auth.languageCode = window.CedarText?.lang === 'zh' ? 'zh-TW' : 'en';
+    return load();
+  };
+  window.addEventListener('online', () => { if (wanted) load(); });
 })();

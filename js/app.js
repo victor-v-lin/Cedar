@@ -1,8 +1,8 @@
 (() => {
   'use strict';
 
-  const STORIES = window.STORIES;
-  const VERSES = window.VERSES;
+  const { STORIES, VERSES, CedarBible: B, CedarText: T } = window;
+  const t = T.t;
   const byId = new Map(STORIES.map(s => [s.id, s]));
   // A short route through the whole story of the Bible for someone brand new.
   const PATH = ['ot-01','ot-02','ot-06','ot-13','ot-15','ot-23','nt-01','nt-02','nt-24','nt-04','nt-11','nt-15','nt-16','nt-29','nt-19'];
@@ -10,9 +10,17 @@
   // Today’s verse comes from stories whose key verse is encouraging on its own.
   const DAILY = ['ot-01','ot-06','ot-14','ot-22','ot-37','ot-39','nt-01','nt-24','nt-25','nt-04','nt-06','nt-07','nt-10','nt-12','nt-13','nt-21','nt-31'];
 
+  // Which stories touch which chapter, so the Bible can point back to them.
+  const storiesIn = new Map();
+  for (const s of STORIES) for (const r of B.parse(s.ref)) for (let c = r.c; c <= r.c2; c++) {
+    const k = r.b + '.' + c;
+    storiesIn.set(k, [...new Set([...(storiesIn.get(k) || []), s.id])]);
+  }
+
   const $ = (sel, el = document) => el.querySelector(sel);
   const app = $('#app');
   const dock = $('#dock');
+  const sheet = $('#sheet');
   const esc = v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
   /* ---------- storage ---------- */
@@ -21,32 +29,87 @@
   };
   const write = (key, value) => {
     try { localStorage.setItem(key, value); return true; }
-    catch (_) { toast('Could not save on this device'); return false; }
+    catch (_) { toast(t('Could not save on this device')); return false; }
   };
   const readJson = (key, fallback) => { try { return JSON.parse(read(key, '')) ?? fallback; } catch (_) { return fallback; } };
+  const pick = (value, options, fallback) => options.includes(value) ? value : fallback;
   const cleanIds = v => Array.isArray(v) ? [...new Set(v.filter(id => byId.has(id)))] : [];
+  // A note belongs to a story, to verses (ref, such as "43.3.16-17"), or to nothing.
   const cleanNotes = v => Array.isArray(v) ? v.filter(n => n && typeof n.text === 'string' && typeof n.id === 'string').map(n => ({
-    id: n.id, storyId: byId.has(n.storyId) ? n.storyId : null, text: n.text, updated: Number(n.updated) || Date.now()
+    id: n.id, storyId: byId.has(n.storyId) ? n.storyId : null, ...(B.fromKey(n.ref) ? { ref: n.ref } : {}), text: n.text, updated: Number(n.updated) || Date.now()
   })) : [];
+  // Highlights: { "43.3.16": ["yellow", time] }
+  const COLORS = [['yellow', 'Yellow'], ['green', 'Green'], ['blue', 'Blue'], ['pink', 'Pink']];
+  const cleanMarks = v => Object.fromEntries(Object.entries(v && typeof v === 'object' && !Array.isArray(v) ? v : {})
+    .filter(([k, m]) => B.fromKey(k)?.vs.length === 1 && Array.isArray(m) && COLORS.some(c => c[0] === m[0])).map(([k, m]) => [k, [m[0], Number(m[1]) || 0]]));
+  const cleanPlace = v => { const [b, c] = String(v).split('.').map(Number); return B.BOOKS[b - 1]?.counts[c - 1] ? { b, c } : null; };
 
+  const VERSIONS = [['bsb', 'BSB', 'Berean Standard Bible'], ['kjv', 'KJV', 'King James Version'], ['cuv', '和合本', 'Chinese Union Version, Traditional']];
+  const lang = pick(read('Cedar_lang', ''), ['en', 'zh'], /^zh/i.test(navigator.language || '') ? 'zh' : 'en');
   const state = {
-    saved: cleanIds(readJson('Cedar_saved', [])),
-    read: cleanIds(readJson('Cedar_learned', [])),
-    notes: cleanNotes(readJson('Cedar_notes', [])),
-    trans: read('Cedar_trans', 'bsb') === 'kjv' ? 'kjv' : 'bsb',
-    theme: ['light', 'dark'].includes(read('Cedar_theme', '')) ? read('Cedar_theme', '') : 'auto',
-    size: ['s', 'm', 'l'].includes(read('Cedar_size', '')) ? read('Cedar_size', '') : 'm',
+    lang,
+    trans: pick(read('Cedar_trans', ''), VERSIONS.map(v => v[0]), lang === 'zh' ? 'cuv' : 'bsb'),
+    theme: pick(read('Cedar_theme', ''), ['light', 'dark'], 'auto'),
+    size: pick(read('Cedar_size', ''), ['s', 'm', 'l'], 'm'),
+    place: cleanPlace(read('Cedar_place', '')),
     filter: 'all',
-    query: ''
+    query: '',
+    notesTab: 'notes'
   };
+  function loadData() {
+    state.saved = cleanIds(readJson('Cedar_saved', []));
+    state.read = cleanIds(readJson('Cedar_learned', []));
+    state.notes = cleanNotes(readJson('Cedar_notes', []));
+    state.marks = cleanMarks(readJson('Cedar_marks', {}));
+  }
+  loadData();
   const saveSaved = () => write('Cedar_saved', JSON.stringify(state.saved));
   const saveRead = () => write('Cedar_learned', JSON.stringify(state.read));
-  const saveNotes = () => write('Cedar_notes', JSON.stringify(state.notes));
+  const saveNotes = () => write('Cedar_notes', JSON.stringify(state.notes.filter(n => n.text.trim())));
+  const saveMarks = () => write('Cedar_marks', JSON.stringify(state.marks));
+  const saveAll = () => { saveSaved(); saveRead(); saveNotes(); saveMarks(); };
+
+  /* ---------- language ---------- */
+  const zh = () => state.lang === 'zh';
+  let zhStories = null;
+  async function loadLanguage() {
+    if (zh() && !window.STORIES_ZH) {
+      zhStories ||= new Promise(resolve => {
+        const el = document.createElement('script');
+        el.src = document.body.dataset.zh;
+        el.onload = resolve;
+        el.onerror = () => { zhStories = null; el.remove(); resolve(); }; // Stories stay in English until it loads.
+        document.head.append(el);
+      });
+      await zhStories;
+    }
+    T.lang = state.lang;
+    document.documentElement.lang = zh() ? 'zh-Hant' : 'en';
+    document.title = t('Cedar — Easy Bible Stories');
+    dock.setAttribute('aria-label', t('Main'));
+  }
+  const inChinese = new Map();
+  function local(s) {
+    const z = zh() && window.STORIES_ZH?.[s.id];
+    if (!z) return s;
+    if (!inChinese.has(s.id)) {
+      const [title, who, what, when, why, a, b, c, d, e, f, takeaway, fits, q] = z;
+      inChinese.set(s.id, { ...s, title, who, what, when, why, arc: [[a, b], [c, d], [e, f]], takeaway, fits, q });
+    }
+    return inChinese.get(s.id);
+  }
+  const refName = ref => B.label(ref, state.lang);
 
   /* ---------- icons ---------- */
   const PATHS = {
     home: '<path d="M3 11l9-8 9 8"/><path d="M5 9.5V21h5v-6h4v6h5V9.5"/>',
     book: '<path d="M12 6c-2-1.6-5-2-9-1.5V19c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V4.500c-4-.5-7 0-9 1.5z"/><path d="M12 6v14"/>',
+    stories: '<rect x="4" y="8" width="16" height="13" rx="3"/><path d="M6 4.500h12M9 13h6M9 16.500h4"/>',
+    chat: '<path d="M4 5h16v11H11l-5 4v-4H4z"/>',
+    link: '<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1"/><path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>',
+    copy: '<rect x="9" y="9" width="11" height="11" rx="2.500"/><path d="M15 5.500A2 2 0 0 0 13 4H6a2 2 0 0 0-2 2v7a2 2 0 0 0 1.500 2"/>',
+    close: '<path d="M6 6l12 12M18 6L6 18"/>',
+    out: '<path d="M8 16L18 6M9 6h9v9"/>',
     note: '<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.500 6.500l4 4"/>',
     user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
     back: '<path d="M15 5l-7 7 7 7"/>',
@@ -86,25 +149,42 @@
   let toastTimer;
   function toast(message) {
     const el = $('#toast');
+    // An open sheet sits above everything else, so the message has to live inside it.
+    (sheet.open ? sheet : document.body).append(el);
     el.textContent = message;
     el.hidden = false;
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => { el.hidden = true; }, 1900);
   }
 
-  const storyRow = (s, extra = '') => `
+  const storyRow = (raw, extra = '') => {
+    const s = local(raw);
+    return `
     <a class="row" href="#/story/${s.id}">
       ${badge(s)}
-      <span class="grow"><b>${esc(s.title)}</b><span class="sub">${esc(s.ref)}</span></span>
+      <span class="grow"><b>${esc(s.title)}</b><span class="sub">${esc(refName(s.ref))}</span></span>
       ${extra}
-      ${state.saved.includes(s.id) ? `<span class="mark" title="Saved">${icon('save')}</span>` : ''}
-      ${state.read.includes(s.id) ? `<span class="tick" title="Read">${icon('check')}</span>` : ''}
+      ${state.saved.includes(s.id) ? `<span class="mark" title="${t('Saved')}">${icon('save')}</span>` : ''}
+      ${state.read.includes(s.id) ? `<span class="tick" title="${t('Read')}">${icon('check')}</span>` : ''}
     </a>`;
+  };
 
-  const verseText = ref => (VERSES[ref] || ['', ''])[state.trans === 'kjv' ? 1 : 0];
-  const transName = () => state.trans === 'kjv' ? 'King James Version' : 'Berean Standard Bible';
+  const version = () => VERSIONS.find(v => v[0] === state.trans);
+  const verseText = ref => (VERSES[ref] || ['', '', ''])[VERSIONS.indexOf(version())].replace(B.NOTE, '');
+  const verseLang = () => state.trans === 'cuv' ? 'lang="zh-Hant"' : 'lang="en"';
   const seg = (action, value, options) => `<span class="seg" role="group">${options.map(([v, label]) =>
     `<button type="button" data-action="${action}" data-value="${v}" aria-pressed="${v === value}">${label}</button>`).join('')}</span>`;
+  const versionSeg = () => seg('trans', state.trans, zh() ? [VERSIONS[2], VERSIONS[0], VERSIONS[1]] : VERSIONS);
+  const backButton = () => `<button type="button" class="round" data-action="back" aria-label="${t('Back')}">${icon('back')}</button>`;
+
+  const bibleHash = (b, c, vs) => `#/bible/${b}/${c}${vs?.length ? '/' + B.runs(vs).map(([a, z]) => a === z ? a : `${a}-${z}`).join(',') : ''}`;
+  // Link for a parsed reference, pointing at its first verses.
+  const refHash = r => {
+    const vs = [];
+    if (r.v) for (let v = r.v; v <= (r.c === r.c2 ? r.v2 : r.v); v++) vs.push(v);
+    return bibleHash(r.b, r.c, vs);
+  };
+  const refLink = ref => `<a class="ref" href="${refHash(B.parse(ref)[0])}">${esc(refName(ref))}${icon('next')}</a>`;
 
   const dayNumber = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
   const todaysStory = () => STORIES[(dayNumber() * 31) % STORIES.length];
@@ -126,11 +206,11 @@
     const u = auth.user;
     const body = u ? `
         <p><b class="clip" style="display:block">${esc(u.name || u.email)}</b>${u.name ? `<span class="sub clip" style="display:block">${esc(u.email)}</span>` : ''}</p>
-        <button type="button" class="btn wide" data-action="signOut">Sign out</button>`
-      : auth.status === 'loading' ? '<p class="sub">Checking your account…</p>'
-      : auth.status === 'offline' ? '<p class="sub">Connect to the internet to sign in.</p>'
-      : '<a class="btn primary wide" href="#/signin">Sign in or create account</a>';
-    return `<h2>Account</h2><section class="card stack">${body}</section>`;
+        <button type="button" class="btn wide" data-action="signOut">${t('Sign out')}</button>`
+      : auth.status === 'loading' ? `<p class="sub">${t('Checking your account…')}</p>`
+      : auth.status === 'offline' ? `<p class="sub">${t('Connect to the internet to sign in.')}</p>`
+      : `<a class="btn primary wide" href="#/signin">${t('Sign in or create account')}</a>`;
+    return `<h2>${t('Account')}</h2><section class="card stack">${body}</section>`;
   }
 
   const FORM_TEXT = {
@@ -142,16 +222,16 @@
   function signin() {
     const m = form.mode;
     const [title, button] = FORM_TEXT[m];
-    const swap = (v, label) => `<button type="button" class="link" data-action="authMode" data-value="${v}">${label}</button>`;
+    const swap = (v, label) => `<button type="button" class="link" data-action="authMode" data-value="${v}">${t(label)}</button>`;
     return `
-      <header class="head"><button type="button" class="round" data-action="back" aria-label="Back">${icon('back')}</button></header>
-      <h1 style="margin-bottom:18px">${title}</h1>
-      ${m === 'reset' ? '' : `<button type="button" class="btn wide google" data-action="google">${GOOGLE} Continue with Google</button><p class="or">or</p>`}
+      <header class="head">${backButton()}</header>
+      <h1 style="margin-bottom:18px">${t(title)}</h1>
+      ${m === 'reset' ? '' : `<button type="button" class="btn wide google" data-action="google">${GOOGLE} ${t('Continue with Google')}</button><p class="or">${t('or')}</p>`}
       <form id="authForm" class="card stack">
-        <label class="field">Email<input id="authEmail" type="email" autocomplete="email" autocapitalize="none" required value="${esc(form.email)}" /></label>
-        ${m === 'reset' ? '' : `<label class="field">Password<input id="authPassword" type="password" autocomplete="${m === 'up' ? 'new-password' : 'current-password'}"${m === 'up' ? ' minlength="6"' : ''} required /></label>`}
+        <label class="field">${t('Email')}<input id="authEmail" type="email" autocomplete="email" autocapitalize="none" required value="${esc(form.email)}" /></label>
+        ${m === 'reset' ? '' : `<label class="field">${t('Password')}<input id="authPassword" type="password" autocomplete="${m === 'up' ? 'new-password' : 'current-password'}"${m === 'up' ? ' minlength="6"' : ''} required /></label>`}
         <p id="authError" class="error" role="alert"></p>
-        <button type="submit" class="btn primary wide">${button}</button>
+        <button type="submit" class="btn primary wide">${t(button)}</button>
       </form>
       <div class="swaps">${m === 'in' ? swap('up', 'New here? Create an account') + swap('reset', 'Forgot password?') : swap('in', 'Back to sign in')}</div>`;
   }
@@ -166,7 +246,7 @@
     if (error) error.textContent = '';
     buttons.forEach(b => { b.disabled = true; });
     try { if (await work()) done?.(); }
-    catch (e) { if (error?.isConnected) error.textContent = e.message; else toast(e.message); }
+    catch (e) { if (error?.isConnected) error.textContent = t(e.message); else toast(t(e.message)); }
     finally { authBusy = false; buttons.forEach(b => { b.disabled = false; }); }
   }
 
@@ -174,31 +254,38 @@
   function today() {
     const h = new Date().getHours();
     const hello = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
-    const next = nextOnPath();
+    const raw = nextOnPath();
+    const next = raw && local(raw);
     const done = PATH.filter(id => state.read.includes(id)).length;
-    const story = todaysStory();
     const daily = byId.get(DAILY[dayNumber() % DAILY.length]);
+    const place = B.format([{ ...here(), v: 0, c2: here().c }], state.lang);
     return `
       <header class="head">
-        <div><h1>${hello}</h1><p class="sub">One story at a time.</p></div>
+        <div><h1>${t(hello)}</h1><p class="sub">${t('One story at a time.')}</p></div>
         <img class="logo" src="icons/icon.svg" alt="Cedar" width="46" height="46" />
       </header>
       <a class="hero" href="#/${next ? 'story/' + next.id : 'stories'}">
-        <small>${next ? `START HERE · ${done + 1} OF ${PATH.length}` : 'PATH COMPLETE'}</small>
-        <strong>${next ? esc(next.title) : 'You finished the big picture'}</strong>
-        <span>${next ? esc(next.what) : `Explore all ${STORIES.length} stories next.`}</span>
+        <small>${next ? t('START HERE · {n} OF {total}', { n: done + 1, total: PATH.length }) : t('PATH COMPLETE')}</small>
+        <strong>${next ? esc(next.title) : t('You finished the big picture')}</strong>
+        <span>${next ? esc(next.what) : t('Explore all {n} stories next.', { n: STORIES.length })}</span>
         <span class="bar"><i style="width:${Math.round(done / PATH.length * 100)}%"></i></span>
       </a>
-      <h2>Today’s verse</h2>
+      <h2>${t('Today’s verse')}</h2>
       <section class="card">
-        <p class="verse">${esc(verseText(daily.anchor))}</p>
-        <p class="ref">${esc(daily.anchor)} · ${state.trans.toUpperCase()}</p>
+        <p class="verse" ${verseLang()}>${esc(verseText(daily.anchor))}</p>
+        ${refLink(daily.anchor)}
       </section>
-      <h2>Today’s story</h2>
-      ${storyRow(story)}
+      <h2>${t('Read the Bible')}</h2>
+      <a class="row" href="#/bible">
+        <span class="badge">${icon('book')}</span>
+        <span class="grow"><b>${state.place ? t('Continue reading') : t('Start with {ref}', { ref: esc(place) })}</b><span class="sub">${state.place ? esc(place) + ' · ' : ''}${version()[1]}</span></span>
+        ${icon('next')}
+      </a>
+      <h2>${t('Today’s story')}</h2>
+      ${storyRow(todaysStory())}
       <div class="stack" style="margin-top:14px">
-        <button type="button" class="btn wide" data-action="shuffle">${icon('shuffle')} Surprise me</button>
-        <a class="btn wide" href="#/basics">${icon('help')} New to the Bible?</a>
+        <button type="button" class="btn wide" data-action="shuffle">${icon('shuffle')} ${t('Surprise me')}</button>
+        <a class="btn wide" href="#/basics">${icon('help')} ${t('New to the Bible?')}</a>
       </div>`;
   }
 
@@ -209,11 +296,14 @@
     const f = state.filter;
     let list = f === 'path' ? PATH.map(id => byId.get(id)) : STORIES.filter(s =>
       f === 'all' || s.t === f || (f === 'unread' && !state.read.includes(s.id)) || (f === 'saved' && state.saved.includes(s.id)));
-    if (q) list = list.filter(s => [s.title, s.ref, s.who, s.what, s.era, s.takeaway].join(' ').toLowerCase().includes(q));
-    if (!list.length) return `<div class="empty">${icon(f === 'saved' ? 'save' : 'search')}<p>${f === 'saved' && !q ? 'Tap the bookmark on any story to keep it here.' : 'No stories found.'}</p></div>`;
+    if (q) list = list.filter(s => {
+      const l = local(s);
+      return [s.title, s.ref, s.who, s.what, s.era, s.takeaway, l.title, refName(s.ref), l.who, l.what, t(s.era), l.takeaway].join(' ').toLowerCase().includes(q);
+    });
+    if (!list.length) return `<div class="empty">${icon(f === 'saved' ? 'save' : 'search')}<p>${t(f === 'saved' && !q ? 'Tap the bookmark on any story to keep it here.' : 'No stories found.')}</p></div>`;
     let era = '';
     return list.map(s => {
-      const heading = f !== 'path' && s.era !== era ? `<h2>${esc(s.era)}</h2>` : '';
+      const heading = f !== 'path' && s.era !== era ? `<h2>${esc(t(s.era))}</h2>` : '';
       era = s.era;
       return heading + storyRow(s);
     }).join('');
@@ -221,192 +311,480 @@
 
   function stories() {
     return `
-      <header class="head"><div><h1>Stories</h1><p class="sub">${STORIES.length} stories, in Bible order</p></div></header>
-      <div class="search">${icon('search')}<input id="search" type="search" placeholder="Name, book or topic" aria-label="Search stories" value="${esc(state.query)}" /></div>
-      <div class="chips">${FILTERS.map(([v, l]) => `<button type="button" class="chip" data-action="filter" data-value="${v}" aria-pressed="${v === state.filter}">${l}</button>`).join('')}</div>
+      <header class="head"><div><h1>${t('Stories')}</h1><p class="sub">${t('{n} stories, in Bible order', { n: STORIES.length })}</p></div></header>
+      <div class="search">${icon('search')}<input id="search" type="search" placeholder="${t('Name, book or topic')}" aria-label="${t('Search stories')}" value="${esc(state.query)}" /></div>
+      <div class="chips">${FILTERS.map(([v, l]) => `<button type="button" class="chip" data-action="filter" data-value="${v}" aria-pressed="${v === state.filter}">${t(l)}</button>`).join('')}</div>
       <div id="list"${state.filter === 'path' ? ' style="margin-top:12px"' : ''}>${storyList()}</div>`;
   }
 
-  function story(s) {
+  function story(raw) {
+    const s = local(raw);
     const note = state.notes.find(n => n.storyId === s.id);
     const onPath = PATH.indexOf(s.id);
-    const next = onPath >= 0 && onPath < PATH.length - 1 ? byId.get(PATH[onPath + 1]) : STORIES[(STORIES.indexOf(s) + 1) % STORIES.length];
-    const passage = v => `https://www.biblegateway.com/passage/?search=${encodeURIComponent(s.ref.replace(/–/g, '-').replace(/\bMatt\b/, 'Matthew'))}&version=${v}`;
+    const next = onPath >= 0 && onPath < PATH.length - 1 ? byId.get(PATH[onPath + 1]) : STORIES[(STORIES.indexOf(raw) + 1) % STORIES.length];
+    const outside = v => `https://www.biblegateway.com/passage/?search=${encodeURIComponent(s.ref.replace(/–/g, '-').replace(/\bMatt\b/, 'Matthew'))}&version=${v}`;
     return `
       <header class="head">
-        <button type="button" class="round" data-action="back" aria-label="Back">${icon('back')}</button>
-        <button type="button" class="round" data-action="shuffle" aria-label="Random story">${icon('shuffle')}</button>
+        ${backButton()}
+        <button type="button" class="round" data-action="shuffle" aria-label="${t('Random story')}">${icon('shuffle')}</button>
       </header>
-      <span class="pill">${s.t === 'OT' ? 'Old Testament' : 'New Testament'}</span><span class="pill">${esc(s.era)}</span>
+      <span class="pill">${t(s.t === 'OT' ? 'Old Testament' : 'New Testament')}</span><span class="pill">${esc(t(s.era))}</span>
       <h1>${esc(s.title)}</h1>
-      <p class="sub">${esc(s.ref)}</p>
+      <p class="sub">${esc(refName(s.ref))}</p>
       <p class="lead">${esc(s.what)}</p>
 
-      <h2>Key verse</h2>
+      <h2>${t('Key verse')}</h2>
       <section class="card">
-        <div class="verse-head"><p class="label">${esc(s.anchor)}</p>${seg('trans', state.trans, [['bsb', 'BSB'], ['kjv', 'KJV']])}</div>
-        <p class="verse">${esc(verseText(s.anchor))}</p>
-        <p class="ref">${transName()}</p>
+        <div class="verse-head">${versionSeg()}</div>
+        <p class="verse" ${verseLang()}>${esc(verseText(s.anchor))}</p>
+        ${refLink(s.anchor)}
       </section>
 
-      <h2>The story</h2>
-      <section class="card"><ol class="beats">${s.arc.map(([t, d]) => `<li><b>${esc(t)}</b>${esc(d)}</li>`).join('')}</ol></section>
+      <h2>${t('The story')}</h2>
+      <section class="card"><ol class="beats">${s.arc.map(([h, d]) => `<li><b>${esc(h)}</b>${esc(d)}</li>`).join('')}</ol></section>
 
-      <h2>For you</h2>
+      <h2>${t('For you')}</h2>
       <section class="card takeaway">
-        <p class="label">Takeaway</p><p>${esc(s.takeaway)}</p>
+        <p class="label">${t('Takeaway')}</p><p>${esc(s.takeaway)}</p>
         <p>${esc(s.q)}</p>
       </section>
 
-      <h2>My note</h2>
+      <h2>${t('My note')}</h2>
       <section class="card">
-        <textarea id="storyNote" data-story="${s.id}" placeholder="Thoughts, questions or a prayer…" aria-label="My note">${esc(note?.text || '')}</textarea>
-        <p class="saved-hint">Saves automatically, only on this device.</p>
+        <textarea id="storyNote" data-story="${s.id}" placeholder="${t('Thoughts, questions or a prayer…')}" aria-label="${t('My note')}">${esc(note?.text || '')}</textarea>
+        <p class="saved-hint">${t('Saves automatically, only on this device.')}</p>
       </section>
 
-      <h2>Go deeper</h2>
+      <h2>${t('Go deeper')}</h2>
+      <section class="card">
+        <p class="label">${t('Read the whole passage')}</p>
+        <div class="stack">${B.parse(s.ref).map(r => `<a class="btn wide" href="${refHash(r)}">${icon('book')} ${t('Read {ref}', { ref: esc(B.format([r], state.lang)) })}</a>`).join('')}</div>
+        ${zh() ? '' : `<p class="saved-hint">${t('Also on Bible Gateway:')} ${['NIV', 'ESV'].map(v => `<a target="_blank" rel="noopener" href="${outside(v)}">${v}</a>`).join(' · ')}</p>`}
+      </section>
       <details class="card">
-        <summary>Who, when and more verses ${icon('chev')}</summary>
+        <summary>${t('Who, when and more verses')} ${icon('chev')}</summary>
         <div class="more">
           <dl>
-            <dt>Who</dt><dd>${esc(s.who)}</dd>
-            <dt>When</dt><dd>${esc(s.when)}</dd>
-            <dt>Why it matters</dt><dd>${esc(s.why)}</dd>
-            <dt>Where it fits</dt><dd>${esc(s.fits)}</dd>
+            <dt>${t('Who')}</dt><dd>${esc(s.who)}</dd>
+            <dt>${t('When')}</dt><dd>${esc(s.when)}</dd>
+            <dt>${t('Why it matters')}</dt><dd>${esc(s.why)}</dd>
+            <dt>${t('Where it fits')}</dt><dd>${esc(s.fits)}</dd>
           </dl>
-          ${s.keys.map(r => `<div class="kv"><p>${esc(verseText(r))}</p><div class="ref">${esc(r)}</div></div>`).join('')}
+          ${s.keys.map(r => `<div class="kv"><p ${verseLang()}>${esc(verseText(r))}</p>${refLink(r)}</div>`).join('')}
         </div>
       </details>
-      <section class="card">
-        <p class="label">Read the whole passage</p>
-        <div class="links">${['NIV', 'ESV', 'KJV'].map(v => `<a class="btn" target="_blank" rel="noopener" href="${passage(v)}">${v}</a>`).join('')}</div>
-      </section>
+      <div class="family">${FAMILY.map(a => `<a target="_blank" rel="noopener" href="${esc(a.url)}">${icon(a.icon)} ${t(a.story)}</a>`).join('')}</div>
 
-      <h2>Next</h2>
+      <h2>${t('Next')}</h2>
       ${storyRow(next, icon('next'))}`;
   }
 
+  /* ---------- Bible ---------- */
+  const FAMILY = window.CEDAR_FAMILY || [];
+  const picked = new Set(); // Verses tapped on the open chapter.
+  let flash = [];           // Verses to point out after opening a link.
+  let failed = false;
+  const here = () => state.place || { b: 43, c: 1 }; // Someone new starts with John.
+
+  const markOf = v => state.marks[`${route.b}.${route.c}.${v}`]?.[0] || '';
+  // Where a verse has a note, the marker sits on the last verse the note covers.
+  const chapterNotes = () => state.notes.filter(n => n.ref && n.text.trim()).map(n => ({ n, at: B.fromKey(n.ref) })).filter(x => x.at.b === route.b && x.at.c === route.c);
+  const markup = text => esc(text).replace(B.NOTE, m => `<small>${m}</small>`);
+
+  function bible() {
+    const { b, c } = route;
+    const title = B.format([{ b, c, v: 0, c2: c }], state.lang);
+    const bar = `
+      <div class="readbar">
+        <button type="button" class="btn" data-action="openPicker" aria-label="${esc(title)}. ${t('Choose a book, chapter and verse')}">${esc(title)} ${icon('chev')}</button>
+        <button type="button" class="btn" data-action="openVersions" aria-label="${version()[1]}. ${t('Choose a Bible version')}">${version()[1]} ${icon('chev')}</button>
+      </div>`;
+    const book = B.ready(state.trans, b);
+    if (!book) return bar + (failed ? `
+      <div class="empty">${icon('book')}<p>${t('This book isn’t on your device yet. Connect to the internet and try again.')}</p></div>
+      <button type="button" class="btn primary wide" data-action="retry">${t('Try again')}</button>`
+      : `<div class="empty" role="status"><p>${t('Loading…')}</p></div>`);
+
+    const list = B.verses(book[c - 1]);
+    const notes = chapterNotes();
+    const rows = list.map(x => {
+      if (!x.text) return `<div class="vrow"><p class="v gone"><sup>${x.v}</sup>${t('Not in this translation. Some later manuscripts add it.')}</p></div>`;
+      const all = []; for (let v = x.v; v <= x.end; v++) all.push(v);
+      const color = all.map(markOf).find(Boolean) || '';
+      const note = notes.filter(n => all.includes(n.at.vs[n.at.vs.length - 1]));
+      return `${x.title ? `<p class="psalm" ${verseLang()}>${markup(x.title)}</p>` : ''}
+        <div class="vrow"><p class="v ${color}" role="button" tabindex="0" data-v="${x.v}" data-end="${x.end}" aria-pressed="${picked.has(x.v)}" ${verseLang()}><sup>${x.v}${x.end > x.v ? '–' + x.end : ''}</sup><span>${markup(x.text)}</span></p>${note.map(n =>
+          `<button type="button" class="notemark" data-action="openNote" data-value="${esc(n.n.id)}" aria-label="${t('Open note')}">${icon('note')}</button>`).join('')}</div>`;
+    }).join('');
+    const turn = (by, side) => {
+      const s = B.step(b, c, by);
+      return s ? `<a class="btn" href="${bibleHash(s.b, s.c)}">${side === 'l' ? icon('back') : ''}<span class="clip">${esc(B.format([{ ...s, v: 0, c2: s.c }], state.lang))}</span>${side === 'r' ? icon('next') : ''}</a>` : '<span></span>';
+    };
+    const related = storiesIn.get(b + '.' + c) || [];
+    const fresh = !Object.keys(state.marks).length && !state.notes.some(n => n.ref);
+    return `${bar}
+      <h1 class="chapter">${esc(title)}</h1>
+      ${fresh ? `<p class="tip">${t('Tap a verse to highlight it, write a note or see related verses.')}</p>` : ''}
+      <section class="scripture">${rows}</section>
+      <div class="turn">${turn(-1, 'l')}${turn(1, 'r')}</div>
+      ${related.length ? `<h2>${t('Stories in this chapter')}</h2>${related.map(id => storyRow(byId.get(id))).join('')}` : ''}
+      <p class="saved-hint" style="text-align:center;margin-top:22px">${t(version()[2])} · ${t('Public domain')}</p>`;
+  }
+
+  // Loads the open book if needed, then draws it and moves to the right place.
+  async function openChapter(y) {
+    const { b, c } = route;
+    state.place = { b, c };
+    write('Cedar_place', `${b}.${c}`);
+    const version = state.trans;
+    const still = () => route.name === 'bible' && route.b === b && route.c === c && state.trans === version;
+    if (!B.ready(version, b)) {
+      try { await B.load(version, b); failed = false; }
+      catch (_) { if (still()) { failed = true; render(false); } return; }
+      if (!still()) return;
+      render(false);
+    }
+    const target = flash.length && y === undefined ? rowOf(flash[0]) : null;
+    if (target) {
+      window.scrollTo(0, target.getBoundingClientRect().top + window.scrollY - 110);
+      app.querySelectorAll('.v[data-v]').forEach(el => { if (flash.some(v => v >= +el.dataset.v && v <= +el.dataset.end)) el.classList.add('flash'); });
+    } else window.scrollTo(0, y || 0);
+  }
+  const rowOf = v => [...app.querySelectorAll('.v[data-v]')].find(el => v >= +el.dataset.v && v <= +el.dataset.end);
+
+  function selectVerse(el) {
+    const on = !picked.has(+el.dataset.v);
+    for (let v = +el.dataset.v; v <= +el.dataset.end; v++) if (on) picked.add(v); else picked.delete(v);
+    el.setAttribute('aria-pressed', on);
+    if (picked.size) B.related(route.b).catch(() => {}); // Get related verses ready before they are asked for.
+    renderDock();
+    // Keep the tapped verse clear of the panel that just opened.
+    const over = el.getBoundingClientRect().bottom - dock.getBoundingClientRect().top + 12;
+    if (on && over > 0) window.scrollBy({ top: Math.min(over, el.getBoundingClientRect().top - 90), behavior: 'smooth' });
+  }
+  function clearPicked() {
+    picked.clear();
+    app.querySelectorAll('.v[aria-pressed="true"]').forEach(el => el.setAttribute('aria-pressed', 'false'));
+    renderDock();
+  }
+  const pickedKey = () => B.toKey(route.b, route.c, [...picked]);
+
+  function selectionBar() {
+    const key = pickedKey();
+    const colors = new Set([...picked].map(markOf));
+    const only = colors.size === 1 ? [...colors][0] : '';
+    const act = (action, i, label) => `<button type="button" data-action="${action}">${icon(i)}<span>${t(label)}</span></button>`;
+    return `
+      <div class="selhead"><b class="clip">${esc(B.keyLabel(key, state.lang))}</b>
+        <span class="dots" role="group" aria-label="${t('Highlight')}">${COLORS.map(([v, l]) => `<button type="button" class="dot ${v}" data-action="mark" data-value="${v}" aria-label="${t(l)}" aria-pressed="${v === only}"></button>`).join('')}</span>
+        <button type="button" class="x" data-action="unpick" aria-label="${t('Close')}">${icon('close')}</button></div>
+      <div class="selacts">${act('verseNote', 'note', 'Note')}${act('related', 'link', 'Related')}${act('copyVerse', 'copy', 'Copy')}${act('shareVerse', 'share', 'Share')}</div>`;
+  }
+
+  /* ---------- sheets ---------- */
+  function openSheet(title, body, tall) {
+    sheet.className = tall ? 'tall' : '';
+    sheet.innerHTML = `<div class="sheethead"><h2 id="sheetTitle">${title}</h2><button type="button" class="round" data-action="closeSheet" aria-label="${t('Close')}">${icon('close')}</button></div><div class="sheetbody">${body}</div>`;
+    if (!sheet.open) sheet.showModal();
+  }
+  sheet.addEventListener('close', () => {
+    document.body.append($('#toast'));
+    // Closing a verse note shows its marker, or removes it if the note is empty.
+    if ($('#verseNote', sheet)) {
+      state.notes = state.notes.filter(n => n.text.trim());
+      saveNotes();
+      picked.clear();
+      if (route.name === 'bible') render();
+    }
+    sheet.innerHTML = '';
+  });
+
+  const finder = { step: 'book', b: 43, c: 1, side: 'NT' };
+  const cells = (n, action, now) => `<div class="cells">${Array.from({ length: n }, (_, i) => `<button type="button" data-action="${action}" data-value="${i + 1}"${i + 1 === now ? ' aria-current="true"' : ''}>${i + 1}</button>`).join('')}</div>`;
+  function bookList(query) {
+    const q = query.trim().toLowerCase();
+    const found = q ? B.parse(q) : [];
+    const jump = found.length && /\d/.test(q) ? `<a class="btn primary wide" href="${refHash(found[0])}" data-action="jump">${t('Go to {ref}', { ref: esc(B.format(found.slice(0, 1), state.lang)) })}</a>` : '';
+    const list = B.BOOKS.filter(b => q ? (b.en.toLowerCase().includes(q) || b.zh.includes(q) || b.short === q) : (b.n < 40) === (finder.side === 'OT'));
+    return jump + (list.length ? `<div class="books">${list.map(b => `<button type="button" data-action="pickBook" data-value="${b.n}"${b.n === route.b ? ' aria-current="true"' : ''}>${esc(b[zh() ? 'zh' : 'en'])}</button>`).join('')}</div>`
+      : jump ? '' : `<p class="sub">${t('No book found.')}</p>`);
+  }
+  function drawFinder() {
+    const { step, b, c } = finder;
+    const book = B.BOOKS[b - 1];
+    const crumbs = `<div class="crumbs">${[['book', B.name(b, state.lang)], ['chapter', `${t('Chapter')} ${step === 'verse' ? c : ''}`], ['verse', t('Verse')]]
+      .slice(0, { book: 0, chapter: 2, verse: 3 }[step]).map(([s, l]) => `<button type="button" class="chip" data-action="finderStep" data-value="${s}" aria-pressed="${s === step}">${esc(l.trim())}</button>`).join('')}</div>`;
+    const body = step === 'book' ? `
+        <div class="search">${icon('search')}<input id="finder" type="search" enterkeyhint="go" autocomplete="off" placeholder="${t('Try John 3:16')}" aria-label="${t('Find a book or verse')}" /></div>
+        ${seg('side', finder.side, [['OT', t('Old Testament')], ['NT', t('New Testament')]])}
+        <div id="books">${bookList('')}</div>`
+      : step === 'chapter' ? cells(book.counts.length, 'pickChapter', b === route.b ? route.c : 0)
+      : `<a class="btn primary wide" href="${bibleHash(b, c)}" data-action="jump">${t('Whole chapter')}</a>${cells(book.counts[c - 1], 'pickVerse', 0)}`;
+    openSheet(t('Bible'), crumbs + body, true);
+    $('.sheetbody', sheet).scrollTop = 0;
+  }
+
+  function noteSheet(n) {
+    openSheet(esc(B.keyLabel(n.ref, state.lang)), `
+      <textarea id="verseNote" class="big" data-id="${esc(n.id)}" placeholder="${t('What stands out to you?')}" aria-label="${t('Note')}">${esc(n.text)}</textarea>
+      <p class="saved-hint">${t('Saves automatically, only on this device.')}</p>
+      <div class="pair"><button type="button" class="btn danger" data-action="deleteNote" data-value="${esc(n.id)}">${t('Delete')}</button><button type="button" class="btn primary" data-action="closeSheet">${t('Done')}</button></div>`);
+  }
+
+  async function relatedSheet() {
+    const { b, c } = route;
+    const vs = [...picked].sort((x, y) => x - y);
+    openSheet(t('Related verses'), `<p class="sub" role="status">${t('Loading…')}</p>`, true);
+    let data;
+    try { data = await B.related(b); }
+    catch (_) {
+      if (sheet.open) $('.sheetbody', sheet).innerHTML = `<p class="sub">${t('This book isn’t on your device yet. Connect to the internet and try again.')}</p>`;
+      return;
+    }
+    if (!sheet.open || !vs.length) return;
+    const books = new Set();
+    const html = vs.map(v => {
+      const refs = (data[`${c}.${v}`] || []).map(k => B.fromKey(k)).filter(Boolean);
+      const head = vs.length > 1 ? `<h2>${esc(B.keyLabel(`${b}.${c}.${v}`, state.lang))}</h2>` : '';
+      return refs.length ? head + refs.map(r => {
+        books.add(r.b);
+        const key = B.toKey(r.b, r.c, r.vs);
+        return `<a class="rel" data-action="jump" href="${bibleHash(r.b, r.c, r.vs)}"><b>${esc(B.keyLabel(key, state.lang))}</b><span data-fill="${key}" ${verseLang()}></span></a>`;
+      }).join('') : head + `<p class="sub">${t('No related verses for this one.')}</p>`;
+    }).join('');
+    openSheet(vs.length > 1 ? t('Related verses') : esc(B.keyLabel(B.toKey(b, c, vs), state.lang)), html, true);
+    fill(sheet, books);
+  }
+
+  // Puts verse text into [data-fill] elements as each book arrives.
+  function fill(root, books) {
+    const version = state.trans;
+    for (const b of books) B.load(version, b).then(() => {
+      if (state.trans !== version) return;
+      root.querySelectorAll(`[data-fill^="${b}."]`).forEach(el => {
+        const r = B.fromKey(el.dataset.fill);
+        el.textContent = B.plain(version, r.b, r.c, r.vs);
+      });
+    }).catch(() => {});
+  }
+
+  /* ---------- notes ---------- */
+  function markGroups() {
+    const list = Object.entries(state.marks).map(([k, [color, time]]) => ({ ...B.fromKey(k), color, time })).sort((x, y) => x.b - y.b || x.c - y.c || x.vs[0] - y.vs[0]);
+    const out = [];
+    for (const m of list) {
+      const last = out[out.length - 1];
+      if (last && last.b === m.b && last.c === m.c && last.color === m.color && last.vs[last.vs.length - 1] === m.vs[0] - 1) { last.vs.push(m.vs[0]); last.time = Math.max(last.time, m.time); }
+      else out.push({ ...m, vs: [...m.vs] });
+    }
+    return out.sort((x, y) => y.time - x.time);
+  }
+
   function notes() {
+    const tab = state.notesTab;
     const list = [...state.notes].filter(n => n.text.trim()).sort((a, b) => b.updated - a.updated);
+    const day = n => new Date(n.updated).toLocaleDateString(zh() ? 'zh-TW' : undefined, { month: 'short', day: 'numeric' });
+    const noteRows = list.map(n => {
+      const s = byId.get(n.storyId) && local(byId.get(n.storyId));
+      return `<a class="row" href="#/${s ? 'story/' + s.id : 'note/' + encodeURIComponent(n.id)}">
+          ${s ? badge(s) : `<span class="badge${n.ref ? ' blue' : ''}">${icon(n.ref ? 'book' : 'note')}</span>`}
+          <span class="grow"><b class="clip">${esc(s ? s.title : n.ref ? B.keyLabel(n.ref, state.lang) : n.text.trim().split('\n')[0])}</b>
+          <span class="sub clip">${esc(s || n.ref ? n.text : day(n))}</span></span>
+          ${icon('next')}</a>`;
+    }).join('');
+    const marks = tab === 'marks' ? markGroups() : [];
+    const markRows = marks.map(m => {
+      const key = B.toKey(m.b, m.c, m.vs);
+      return `<a class="row marked ${m.color}" href="${bibleHash(m.b, m.c, m.vs)}"><span class="grow"><b>${esc(B.keyLabel(key, state.lang))}</b><span class="sub three" data-fill="${key}" ${verseLang()}></span></span></a>`;
+    }).join('');
+    if (marks.length) queueMicrotask(() => fill(app, new Set(marks.map(m => m.b))));
     return `
       <header class="head">
-        <div><h1>Notes</h1><p class="sub">Your private journal</p></div>
-        <button type="button" class="round" data-action="newNote" aria-label="New note">${icon('plus')}</button>
+        <div><h1>${t('Notes')}</h1><p class="sub">${t('Your private journal')}</p></div>
+        <button type="button" class="round" data-action="newNote" aria-label="${t('New note')}">${icon('plus')}</button>
       </header>
-      ${list.length ? list.map(n => {
-        const s = byId.get(n.storyId);
-        return `<a class="row" href="#/${s ? 'story/' + s.id : 'note/' + encodeURIComponent(n.id)}">
-          ${s ? badge(s) : `<span class="badge">${icon('note')}</span>`}
-          <span class="grow"><b class="clip">${esc(s ? s.title : n.text.trim().split('\n')[0])}</b>
-          <span class="sub clip">${esc(s ? n.text : new Date(n.updated).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }))}</span></span>
-          ${icon('next')}</a>`;
-      }).join('') : `<div class="empty">${icon('note')}<p>Write a prayer, a question or something you learned.</p></div>
-        <button type="button" class="btn primary wide" data-action="newNote">${icon('plus')} New note</button>`}`;
+      <div style="margin-bottom:14px">${seg('notesTab', tab, [['notes', t('Notes')], ['marks', t('Highlights')]])}</div>
+      ${tab === 'marks'
+        ? markRows || `<div class="empty">${icon('book')}<p>${t('Tap a verse in the Bible and pick a color.')}</p></div><a class="btn primary wide" href="#/bible">${t('Open the Bible')}</a>`
+        : noteRows || `<div class="empty">${icon('note')}<p>${t('Write a prayer, a question or something you learned.')}</p></div>
+          <button type="button" class="btn primary wide" data-action="newNote">${icon('plus')} ${t('New note')}</button>`}`;
   }
 
   function noteEditor(id) {
     const n = state.notes.find(x => x.id === id);
+    const at = n?.ref && B.fromKey(n.ref);
+    if (at) queueMicrotask(() => fill(app, new Set([at.b])));
     return `
       <header class="head">
-        <button type="button" class="round" data-action="back" aria-label="Back">${icon('back')}</button>
-        <button type="button" class="btn danger" data-action="deleteNote" data-value="${esc(id)}">Delete</button>
+        ${backButton()}
+        <button type="button" class="btn danger" data-action="deleteNote" data-value="${esc(id)}">${t('Delete')}</button>
       </header>
-      <textarea id="freeNote" class="big" data-id="${esc(id)}" placeholder="Start writing…" aria-label="Note">${esc(n?.text || '')}</textarea>
-      <p class="saved-hint">Saves automatically, only on this device.</p>`;
+      ${at ? `<section class="card" style="margin-bottom:12px"><p class="label">${esc(B.keyLabel(n.ref, state.lang))}</p><p class="verse small" data-fill="${n.ref}" ${verseLang()}></p>
+        <a class="ref" href="${bibleHash(at.b, at.c, at.vs)}">${t('Read in the Bible')}${icon('next')}</a></section>` : ''}
+      <textarea id="freeNote" class="big" data-id="${esc(id)}" placeholder="${t('Start writing…')}" aria-label="${t('Note')}">${esc(n?.text || '')}</textarea>
+      <p class="saved-hint">${t('Saves automatically, only on this device.')}</p>`;
+  }
+
+  /* ---------- me ---------- */
+  const offline = { version: '', status: '', percent: 0 };
+  function offlineButton() {
+    const name = version()[1];
+    const mine = offline.version === state.trans;
+    if (mine && offline.status === 'saved') return `<p class="ready">${icon('check')} ${t('{name} is ready offline', { name })}</p>`;
+    if (offline.status === 'busy') return `<button type="button" class="btn wide" disabled>${t('Downloading… {n}%', { n: offline.percent })}</button>`;
+    return `<button type="button" class="btn wide" data-action="offline">${t('Download the {name}', { name })}</button>`;
+  }
+  const drawOffline = () => { const el = $('#offline'); if (el) el.innerHTML = offlineButton(); };
+  async function checkOffline() {
+    if (offline.status === 'busy') return;
+    const version = state.trans;
+    const saved = await B.isSaved(version).catch(() => false);
+    if (offline.status === 'busy' || state.trans !== version) return;
+    Object.assign(offline, { version, status: saved ? 'saved' : '' });
+    drawOffline();
+  }
+
+  // Only links to PayPal or GitHub are ever shown here.
+  function supportLinks() {
+    const { paypal = '', github = '' } = window.CEDAR_SUPPORT || {};
+    return [[paypal, /^https:\/\/(www\.)?paypal\.(com|me)\/./, 'Give with PayPal'], [github, /^https:\/\/github\.com\/sponsors\/./, 'Sponsor on GitHub']]
+      .filter(([url, ok]) => ok.test(url)).map(([url, , label]) => `<a class="btn wide" target="_blank" rel="noopener" href="${esc(url)}">${t(label)}</a>`).join('');
   }
 
   function me() {
+    const support = supportLinks();
     return `
-      <header class="head"><div><h1>Me</h1><p class="sub">Progress and settings</p></div></header>
+      <header class="head"><div><h1>${t('Me')}</h1><p class="sub">${t('Progress and settings')}</p></div></header>
       <div class="stats">
-        <div><b>${state.read.length}</b><span>Read</span></div>
-        <div><b>${state.saved.length}</b><span>Saved</span></div>
-        <div><b>${Math.round(state.read.length / STORIES.length * 100)}%</b><span>of all stories</span></div>
+        <div><b>${state.read.length}</b><span>${t('Read')}</span></div>
+        <div><b>${state.saved.length}</b><span>${t('Saved')}</span></div>
+        <div><b>${Math.round(state.read.length / STORIES.length * 100)}%</b><span>${t('of all stories')}</span></div>
       </div>
       ${accountCard()}
-      <h2>Settings</h2>
+      <h2>${t('Settings')}</h2>
       <section class="card">
-        <div class="setting"><span>Appearance</span>${seg('theme', state.theme, [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']])}</div>
-        <div class="setting"><span>Bible version</span>${seg('trans', state.trans, [['bsb', 'BSB'], ['kjv', 'KJV']])}</div>
-        <div class="setting"><span>Text size</span>${seg('size', state.size, [['s', 'Small'], ['m', 'Medium'], ['l', 'Large']])}</div>
+        <div class="setting"><span>${zh() ? '語言 Language' : 'Language 語言'}</span>${seg('lang', state.lang, [['en', 'English'], ['zh', '繁體中文']])}</div>
+        <div class="setting"><span>${t('Bible version')}</span>${versionSeg()}</div>
+        <div class="setting"><span>${t('Appearance')}</span>${seg('theme', state.theme, [['auto', t('Auto')], ['light', t('Light')], ['dark', t('Dark')]])}</div>
+        <div class="setting"><span>${t('Text size')}</span>${seg('size', state.size, [['s', t('Small')], ['m', t('Medium')], ['l', t('Large')]])}</div>
+        ${'caches' in window ? `<div class="setting"><span>${t('Read offline')}</span><div id="offline">${offlineButton()}</div></div>` : ''}
       </section>
-      <h2>Your data</h2>
+      ${FAMILY.length ? `<h2>${t('More from vLin')}</h2>
+      ${FAMILY.map(a => `<a class="row" target="_blank" rel="noopener" href="${esc(a.url)}"><span class="badge ${a.color}">${icon(a.icon)}</span><span class="grow"><b>${esc(a.name)}</b><span class="sub">${t(a.about)}</span></span>${icon('out')}</a>`).join('')}
+      <p class="saved-hint" style="margin:10px 4px 0">${t('Cedar is part of a small family of apps made to work side by side.')}</p>` : ''}
+      <h2>${t('Your data')}</h2>
       <section class="card stack">
-        <p class="sub">Your progress and notes stay on this device${auth.enabled ? ', even when you sign in' : ''}. Back them up so you don’t lose your notes.</p>
-        <button type="button" class="btn wide" data-action="export">Save a backup</button>
-        <label class="btn wide">Restore a backup<input id="import" type="file" accept="application/json,.json" hidden /></label>
-        <button type="button" class="btn danger wide" data-action="reset">Erase progress and notes</button>
-      </section>`;
+        <p class="sub">${t(auth.enabled ? 'Your progress, highlights and notes stay on this device, even when you sign in. Back them up so you don’t lose them.' : 'Your progress, highlights and notes stay on this device. Back them up so you don’t lose them.')}</p>
+        <button type="button" class="btn wide" data-action="export">${t('Save a backup')}</button>
+        <label class="btn wide">${t('Restore a backup')}<input id="import" type="file" accept="application/json,.json" hidden /></label>
+        <button type="button" class="btn danger wide" data-action="reset">${t('Erase progress and notes')}</button>
+      </section>
+      <details class="card" style="margin-top:26px">
+        <summary>${t('About Cedar')} ${icon('chev')}</summary>
+        <div class="more stack">
+          ${support ? `<p>${t('Cedar is free. If it has helped you, you can support the work. Giving is completely optional.')}</p>${support}` : ''}
+          <p class="sub">${t('Bible text: Berean Standard Bible, King James Version and Chinese Union Version, all public domain.')}</p>
+          <p class="sub">${t('Related verses:')} <a target="_blank" rel="noopener" href="https://www.openbible.info/labs/cross-references/">OpenBible.info</a> (CC BY)</p>
+          <p class="sub">${t('Made by vLin')} · © 2026</p>
+        </div>
+      </details>`;
   }
 
   const BASICS = [
     ['What is the Bible?', 'A library of 66 books written over many centuries. Christians believe God speaks through it. Together they tell one story: God made us, we turned away, and He came to bring us home.'],
     ['Old and New Testament', 'The Old Testament (39 books) is the story before Jesus. The New Testament (27 books) is about Jesus and the first Christians.'],
-    ['How do I read “John 3:16”?', 'John is the book, 3 is the chapter and 16 is the verse.'],
-    ['Where should I start?', 'Follow Start Here in this app. In a Bible, begin with the Gospel of John or Mark.'],
+    ['How do I read “John 3:16”?', 'John is the book, 3 is the chapter and 16 is the verse.', '#/bible/43/3/16'],
+    ['Where should I start?', 'Follow Start Here in this app. In the Bible tab, begin with the Gospel of John or Mark.', '#/bible/43/1'],
     ['Who is Jesus?', 'Christians believe He is God’s Son, who lived among us, died for our sins and rose again.'],
-    ['How do I pray?', 'Talk to God honestly, in your own words. Thank Him, tell Him what is on your mind, and ask for help. Jesus gives a model in Matthew 6:9–13.'],
+    ['How do I pray?', 'Talk to God honestly, in your own words. Thank Him, tell Him what is on your mind, and ask for help. Jesus gives a model in Matthew 6:9–13.', '#/bible/40/6/9-13'],
     ['Are the dates exact?', 'No. Dates in this app are approximate, and Christians and scholars differ on some of them.'],
     ['Do I have to do this alone?', 'No. Find a local church, and ask a Christian you trust your questions.']
   ];
   const basics = () => `
-    <header class="head"><button type="button" class="round" data-action="back" aria-label="Back">${icon('back')}</button></header>
-    <h1 style="margin-bottom:18px">New to the Bible?</h1>
-    ${BASICS.map(([q, a]) => `<section class="card"><p><b>${esc(q)}</b></p><p>${esc(a)}</p></section>`).join('')}`;
+    <header class="head">${backButton()}</header>
+    <h1 style="margin-bottom:18px">${t('New to the Bible?')}</h1>
+    ${BASICS.map(([q, a, link]) => {
+      const [, , b, c, v] = (link || '').split('/');
+      const label = b && B.format(B.parse(`${B.name(+b, 'en')} ${c}${v ? ':' + v : ''}`), state.lang);
+      return `<section class="card"><p><b>${esc(t(q))}</b></p><p>${esc(t(a))}</p>${link ? `<a class="ref" href="${link}">${t('Read {ref}', { ref: esc(label) })}${icon('next')}</a>` : ''}</section>`;
+    }).join('')}`;
 
   /* ---------- router ---------- */
-  const TABS = [['today', 'Today', 'home'], ['stories', 'Stories', 'book'], ['notes', 'Notes', 'note'], ['me', 'Me', 'user']];
+  const TABS = [['today', 'Today', 'home'], ['stories', 'Stories', 'stories'], ['bible', 'Bible', 'book'], ['notes', 'Notes', 'note'], ['me', 'Me', 'user']];
   let route = { name: 'today' };
   let depth = 0;
   const scrollMemory = {};
 
   function parse() {
-    const [, name = 'today', raw = ''] = location.hash.split('/');
+    const [, name = 'today', raw = '', ...rest] = location.hash.split('/');
     let arg = '';
     try { arg = decodeURIComponent(raw); } catch (_) {}
     if (name === 'story' && byId.has(arg)) return { name, arg };
     if (name === 'note' && state.notes.some(n => n.id === arg)) return { name, arg };
     if (name === 'signin' && auth.enabled && !auth.user) return { name };
-    if (name === 'basics' || TABS.some(t => t[0] === name)) return { name };
+    if (name === 'bible') {
+      const at = cleanPlace(`${raw}.${rest[0]}`) || here();
+      const vs = raw && rest[1] ? B.fromKey(`${at.b}.${at.c}.${rest[1]}`)?.vs || [] : [];
+      return { name, ...at, vs, arg: `${at.b}.${at.c}.${vs.join()}` };
+    }
+    if (name === 'basics' || TABS.some(x => x[0] === name)) return { name };
     return { name: 'today' };
   }
 
   function renderDock() {
-    if (route.name === 'story') {
-      const s = byId.get(route.arg);
-      const saved = state.saved.includes(s.id);
-      const done = state.read.includes(s.id);
+    const choosing = route.name === 'bible' && picked.size > 0;
+    dock.classList.toggle('choosing', choosing);
+    app.classList.toggle('choosing', choosing);
+    if (choosing) dock.innerHTML = selectionBar();
+    else if (route.name === 'story') {
+      const saved = state.saved.includes(route.arg);
+      const done = state.read.includes(route.arg);
       dock.innerHTML = `
-        <button type="button" data-action="save" aria-label="Save story" aria-pressed="${saved}">${icon('save')}</button>
-        <button type="button" class="main" data-action="read" aria-pressed="${done}">${icon('check')} ${done ? 'Read' : 'Mark as read'}</button>
-        <button type="button" data-action="share" aria-label="Share verse">${icon('share')}</button>`;
+        <button type="button" data-action="save" aria-label="${t('Save story')}" aria-pressed="${saved}">${icon('save')}</button>
+        <button type="button" class="main" data-action="read" aria-pressed="${done}">${icon('check')} ${t(done ? 'Read' : 'Mark as read')}</button>
+        <button type="button" data-action="share" aria-label="${t('Share verse')}">${icon('share')}</button>`;
     } else {
       const current = { note: 'notes', basics: 'today', signin: 'me' }[route.name] || route.name;
-      dock.innerHTML = TABS.map(([id, label, i]) => `<a href="#/${id}"${id === current ? ' aria-current="page"' : ''}>${icon(i)}<span>${label}</span></a>`).join('');
+      dock.innerHTML = TABS.map(([id, label, i]) => `<a href="${id === 'bible' && current === id ? esc(location.hash) : '#/' + id}"${id === current ? ' aria-current="page"' : ''}>${icon(i)}<span>${t(label)}</span></a>`).join('');
     }
   }
 
   function render(keepScroll = true) {
     const y = window.scrollY;
-    const open = keepScroll && $('details')?.open;
-    const screens = { today, stories, notes, me, basics, signin, story: () => story(byId.get(route.arg)), note: () => noteEditor(route.arg) };
+    const open = keepScroll && $('details', app)?.open;
+    const screens = { today, stories, bible, notes, me, basics, signin, story: () => story(byId.get(route.arg)), note: () => noteEditor(route.arg) };
     app.innerHTML = screens[route.name]();
-    if (open) $('details').open = true;
+    if (open && $('details', app)) $('details', app).open = true;
     renderDock();
     if (keepScroll) window.scrollTo(0, y);
   }
 
-  function navigate() {
+  // Work a screen needs once it is showing.
+  function settle(y) {
+    if (route.name === 'bible') openChapter(y);
+    if (route.name === 'me') checkOffline();
+    if (route.name === 'me' || route.name === 'signin') auth.load?.();
+  }
+
+  function navigate(back) {
     const key = r => r.name + (r.arg || '');
     scrollMemory[key(route)] = window.scrollY;
+    if (sheet.open) sheet.close();
     // Drop notes that were left empty.
     if (route.name === 'note') { state.notes = state.notes.filter(n => n.text.trim()); saveNotes(); }
     route = parse();
+    picked.clear();
+    failed = false;
+    flash = back ? [] : route.vs || [];
     render(false);
     app.classList.remove('enter');
     void app.offsetWidth;
     app.classList.add('enter');
-    window.scrollTo(0, route.name === 'story' ? 0 : scrollMemory[key(route)] || 0);
+    const seen = scrollMemory[key(route)];
+    // A link into the Bible or a story opens at its place; going back, or returning by tab, keeps yours.
+    const y = back || location.hash === '#/bible' || !['story', 'bible'].includes(route.name) ? seen || 0 : undefined;
+    window.scrollTo(0, y || 0);
+    settle(route.name === 'bible' ? y : undefined);
   }
 
   const go = hash => { location.hash = hash; };
@@ -414,18 +792,18 @@
   /* ---------- actions ---------- */
   const toggle = (list, id) => list.includes(id) ? list.filter(x => x !== id) : [...list, id];
 
-  async function share() {
-    const s = byId.get(route.arg);
-    const text = `“${verseText(s.anchor)}” — ${s.anchor} (${state.trans.toUpperCase()})`;
-    const url = location.href;
+  async function send(text, url, title) {
     try {
-      if (navigator.share) await navigator.share({ title: s.title, text, url });
-      else { await navigator.clipboard.writeText(`${text}\n${url}`); toast('Verse copied'); }
-    } catch (e) { if (e.name !== 'AbortError') toast('Could not share'); }
+      if (navigator.share) await navigator.share({ title, text, url });
+      else { await navigator.clipboard.writeText(`${text}\n${url}`); toast(t('Verse copied')); }
+    } catch (e) { if (e.name !== 'AbortError') toast(t('Could not share')); }
   }
+  // Verses that hold speech already have quotation marks of their own.
+  const quote = (text, ref) => state.trans === 'cuv' ? `${/[「」]/.test(text) ? text : `「${text}」`}（${ref}，和合本）` : `${/[“”]/.test(text) ? text : `“${text}”`} — ${ref} (${state.trans.toUpperCase()})`;
+  const pickedQuote = () => quote(B.plain(state.trans, route.b, route.c, [...picked]), B.keyLabel(pickedKey(), state.lang));
 
   function exportBackup() {
-    const data = { app: 'cedar', saved: state.saved, read: state.read, notes: state.notes };
+    const data = { app: 'cedar', saved: state.saved, read: state.read, notes: state.notes, marks: state.marks };
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
     a.download = 'cedar-backup.json';
@@ -433,7 +811,7 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 
-  // Restoring merges with what is here; for the same note, the newer copy wins.
+  // Restoring merges with what is here; for the same note or highlight, the newer copy wins.
   async function importBackup(file) {
     try {
       const data = JSON.parse(await file.text());
@@ -443,10 +821,29 @@
       const merged = new Map(state.notes.map(n => [n.id, n]));
       cleanNotes(data.notes).forEach(n => { if (!merged.has(n.id) || merged.get(n.id).updated < n.updated) merged.set(n.id, n); });
       state.notes = [...merged.values()];
-      saveSaved(); saveRead(); saveNotes();
+      for (const [k, m] of Object.entries(cleanMarks(data.marks))) if (!state.marks[k] || state.marks[k][1] < m[1]) state.marks[k] = m;
+      saveAll();
       render();
-      toast('Backup restored');
-    } catch (_) { toast('That file is not a Cedar backup'); }
+      toast(t('Backup restored'));
+    } catch (_) { toast(t('That file is not a Cedar backup')); }
+  }
+
+  // Changing version keeps the verse at the top of the screen where it is.
+  async function setVersion(v) {
+    const top = route.name === 'bible' && [...app.querySelectorAll('.v[data-v]')].find(el => el.getBoundingClientRect().bottom > 80);
+    const offset = top && top.getBoundingClientRect().top;
+    const [b, c] = [route.b, route.c];
+    if (route.name === 'bible') await B.load(v, b).catch(() => {});
+    state.trans = v;
+    write('Cedar_trans', v);
+    picked.clear();
+    if (sheet.open) sheet.close();
+    render();
+    if (route.name === 'me') checkOffline();
+    if (route.name !== 'bible') return;
+    if (!B.ready(v, route.b)) { openChapter(window.scrollY); return; }
+    const same = top && route.b === b && route.c === c && rowOf(+top.dataset.v);
+    if (same) window.scrollBy(0, same.getBoundingClientRect().top - offset);
   }
 
   const actions = {
@@ -457,42 +854,116 @@
       go('#/story/' + s.id);
     },
     filter: v => { state.filter = v; const x = $('.chips').scrollLeft; render(); $('.chips').scrollLeft = x; },
-    trans: v => { state.trans = v; write('Cedar_trans', v); render(); },
+    trans: setVersion,
+    lang: async v => {
+      if (v === state.lang) return;
+      state.lang = v;
+      write('Cedar_lang', v);
+      await loadLanguage();
+      // The Bible follows the language; it can still be changed separately afterwards.
+      if (v === 'zh') state.trans = 'cuv'; else if (state.trans === 'cuv') state.trans = 'bsb';
+      write('Cedar_trans', state.trans);
+      render();
+      settle();
+    },
     theme: v => { state.theme = v; write('Cedar_theme', v); applyLook(); render(); },
     size: v => { state.size = v; write('Cedar_size', v); applyLook(); render(); },
-    save: () => { state.saved = toggle(state.saved, route.arg); saveSaved(); renderDock(); toast(state.saved.includes(route.arg) ? 'Saved' : 'Removed'); },
-    read: () => { state.read = toggle(state.read, route.arg); saveRead(); renderDock(); toast(state.read.includes(route.arg) ? 'Nice work!' : 'Marked unread'); },
-    share,
+    notesTab: v => { state.notesTab = v; render(); },
+    save: () => { state.saved = toggle(state.saved, route.arg); saveSaved(); renderDock(); toast(t(state.saved.includes(route.arg) ? 'Saved' : 'Removed')); },
+    read: () => { state.read = toggle(state.read, route.arg); saveRead(); renderDock(); toast(t(state.read.includes(route.arg) ? 'Nice work!' : 'Marked unread')); },
+    share: () => { const s = byId.get(route.arg); return send(quote(verseText(s.anchor), refName(s.anchor)), location.href, local(s).title); },
+
+    // Bible
+    retry: () => { failed = false; render(); openChapter(); },
+    unpick: clearPicked,
+    mark: color => {
+      const keys = [...picked].map(v => `${route.b}.${route.c}.${v}`);
+      const off = keys.every(k => state.marks[k]?.[0] === color);
+      keys.forEach(k => { if (off) delete state.marks[k]; else state.marks[k] = [color, Date.now()]; });
+      saveMarks();
+      picked.clear();
+      render();
+    },
+    verseNote: () => {
+      const key = pickedKey();
+      const single = picked.size === 1 ? [...picked][0] : 0;
+      let n = state.notes.find(x => x.ref === key) || (single && chapterNotes().find(x => x.at.vs.includes(single))?.n);
+      if (!n) { n = { id: 'v' + Date.now(), storyId: null, ref: key, text: '', updated: Date.now() }; state.notes.push(n); }
+      noteSheet(n);
+      $('#verseNote').focus();
+    },
+    openNote: id => { const n = state.notes.find(x => x.id === id); if (n) noteSheet(n); },
+    related: relatedSheet,
+    copyVerse: async () => {
+      try { await navigator.clipboard.writeText(pickedQuote()); toast(t('Verse copied')); clearPicked(); }
+      catch (_) { toast(t('Could not share')); }
+    },
+    shareVerse: () => send(pickedQuote(), location.href.split('#')[0] + bibleHash(route.b, route.c, [...picked]), B.keyLabel(pickedKey(), state.lang)),
+    openPicker: () => { Object.assign(finder, { step: 'book', b: route.b, c: route.c, side: route.b < 40 ? 'OT' : 'NT' }); drawFinder(); $('.sheethead .round').focus(); $('.books [aria-current]')?.scrollIntoView({ block: 'center' }); },
+    openVersions: () => openSheet(t('Bible version'), `<div class="stack">${VERSIONS.map(([v, short, name]) => `<button type="button" class="btn wide choice" data-action="trans" data-value="${v}" aria-pressed="${v === state.trans}"><span><b>${short}</b><span class="sub">${t(name)}</span></span>${v === state.trans ? icon('check') : ''}</button>`).join('')}</div>`),
+    side: v => { finder.side = v; drawFinder(); },
+    finderStep: v => { finder.step = v; if (v === 'book') finder.side = finder.b < 40 ? 'OT' : 'NT'; drawFinder(); },
+    pickBook: v => { finder.b = +v; finder.step = 'chapter'; if (B.BOOKS[v - 1].counts.length === 1) { finder.c = 1; finder.step = 'verse'; } drawFinder(); },
+    pickChapter: v => { finder.c = +v; finder.step = 'verse'; drawFinder(); },
+    pickVerse: v => { const h = bibleHash(finder.b, finder.c, [+v]); sheet.close(); if (h === location.hash) navigate(); else go(h); },
+    // The link itself moves the page. If it points where we already are, move there by hand.
+    jump: (_, el) => { const h = el.getAttribute('href'); sheet.close(); if (h === location.hash) navigate(); },
+    closeSheet: () => sheet.close(),
+    offline: async () => {
+      const version = state.trans;
+      Object.assign(offline, { version, status: 'busy', percent: 0 });
+      drawOffline();
+      try {
+        await B.save(version, n => { if (n !== offline.percent) { offline.percent = n; drawOffline(); } });
+        offline.status = 'saved';
+      } catch (_) { offline.status = ''; toast(t('Download stopped. Please try again.')); }
+      drawOffline();
+      if (state.trans !== version) checkOffline();
+    },
+
+    // Account
     authMode: v => { form.email = $('#authEmail').value; form.mode = v; render(false); },
     google: () => authStep(auth.google),
-    signOut: () => authStep(auth.signOut, () => toast('Signed out')),
+    signOut: () => authStep(auth.signOut, () => toast(t('Signed out'))),
+
+    // Notes and data
     newNote: () => {
       const id = 'n' + Date.now();
       state.notes.push({ id, storyId: null, text: '', updated: Date.now() });
       go('#/note/' + id);
     },
     deleteNote: id => {
-      if (!confirm('Delete this note?')) return;
-      state.notes = state.notes.filter(n => n.id !== id);
+      const n = state.notes.find(x => x.id === id);
+      if (n?.text.trim() && !confirm(t('Delete this note?'))) return;
+      state.notes = state.notes.filter(x => x.id !== id);
       saveNotes();
-      actions.back();
+      if (sheet.open) sheet.close(); else actions.back();
     },
     export: exportBackup,
     reset: () => {
-      if (!confirm('Erase all progress, bookmarks and notes on this device?')) return;
-      state.saved = []; state.read = []; state.notes = [];
-      saveSaved(); saveRead(); saveNotes();
+      if (!confirm(t('Erase all progress, bookmarks, highlights and notes on this device?'))) return;
+      state.saved = []; state.read = []; state.notes = []; state.marks = {};
+      saveAll();
       render();
-      toast('Erased');
+      toast(t('Erased'));
     }
   };
 
   document.addEventListener('click', e => {
+    if (e.target === sheet) { sheet.close(); return; } // A tap outside the sheet.
     const el = e.target.closest('[data-action]');
-    if (el) actions[el.dataset.action]?.(el.dataset.value);
+    if (el) { actions[el.dataset.action]?.(el.dataset.value, el); return; }
+    const verse = e.target.closest('.v[data-v]');
+    if (verse && !String(getSelection())) { selectVerse(verse); return; }
     // Tapping the tab you are already on scrolls to the top.
     const tab = e.target.closest('.dock a[aria-current]');
     if (tab && tab.hash === location.hash) window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  document.addEventListener('keydown', e => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('.v[data-v]')) { e.preventDefault(); selectVerse(e.target); }
+    if (e.key === 'Escape' && picked.size && !sheet.open) clearPicked();
+    if (e.key === 'Enter' && e.target.id === 'finder') { e.preventDefault(); ($('#books a.primary') || $('#books button'))?.click(); }
   });
 
   document.addEventListener('input', e => {
@@ -500,7 +971,10 @@
     if (el.id === 'search') {
       state.query = el.value;
       $('#list').innerHTML = storyList();
-    } else if (el.id === 'storyNote' || el.id === 'freeNote') {
+    } else if (el.id === 'finder') {
+      $('.seg', sheet).hidden = Boolean(el.value.trim());
+      $('#books').innerHTML = bookList(el.value);
+    } else if (['storyNote', 'freeNote', 'verseNote'].includes(el.id)) {
       const storyId = el.dataset.story || null;
       const id = el.dataset.id || 's-' + storyId;
       let n = state.notes.find(x => storyId ? x.storyId === storyId : x.id === id);
@@ -519,7 +993,7 @@
     const password = $('#authPassword')?.value;
     if (form.mode === 'reset') {
       authStep(() => auth.reset(form.email), () => {
-        toast('Check your email for a link');
+        toast(t('Check your email for a link'));
         if (route.name === 'signin') { form.mode = 'in'; render(false); }
       });
     } else authStep(() => (form.mode === 'up' ? auth.signUp : auth.signIn)(form.email, password));
@@ -530,7 +1004,7 @@
     if (route.name === 'signin' && auth.user) {
       form.mode = 'in';
       form.email = '';
-      toast('You’re signed in');
+      toast(t('You’re signed in'));
       if (depth > 0) history.back(); else go('#/me');
     } else if (route.name === 'me') render();
   });
@@ -539,10 +1013,10 @@
     if (e.target.id === 'import' && e.target.files[0]) importBackup(e.target.files[0]);
   });
 
-  // Swipe on a story: left for a random one, right to go back.
+  // Swipe left on a story for a random one, or in the Bible for the next chapter; right goes back.
   let touch = null;
   app.addEventListener('touchstart', e => {
-    touch = route.name === 'story' && e.touches.length === 1 && !e.target.closest('textarea')
+    touch = ['story', 'bible'].includes(route.name) && !picked.size && e.touches.length === 1 && !e.target.closest('textarea')
       && e.touches[0].clientX > 30 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
   }, { passive: true });
   app.addEventListener('touchend', e => {
@@ -551,31 +1025,36 @@
     const dy = e.changedTouches[0].clientY - touch.y;
     touch = null;
     if (Math.abs(dx) < 90 || Math.abs(dx) < Math.abs(dy) * 2 || String(getSelection())) return;
-    if (dx < 0) actions.shuffle(); else actions.back();
+    if (route.name === 'bible') {
+      const s = B.step(route.b, route.c, dx < 0 ? 1 : -1);
+      if (s) go(bibleHash(s.b, s.c));
+    } else if (dx < 0) actions.shuffle(); else actions.back();
   }, { passive: true });
-
-  // Count in-app steps so Back never leaves the app.
-  history.scrollRestoration = 'manual';
-  depth = history.state?.depth || 0;
-  window.addEventListener('hashchange', () => {
-    if (history.state?.depth === undefined) history.replaceState({ depth: depth + 1 }, '');
-    depth = history.state.depth;
-    navigate();
-  });
-  if (history.state?.depth === undefined) history.replaceState({ depth: 0 }, '');
 
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyLook);
   // Keep two open tabs from overwriting each other.
   window.addEventListener('storage', e => {
     if (e.key && !e.key.startsWith('Cedar_')) return;
-    state.saved = cleanIds(readJson('Cedar_saved', []));
-    state.read = cleanIds(readJson('Cedar_learned', []));
-    state.notes = cleanNotes(readJson('Cedar_notes', []));
-    if (!['note', 'signin'].includes(route.name) && document.activeElement?.tagName !== 'TEXTAREA') render();
+    loadData();
+    if (!['note', 'signin'].includes(route.name) && !sheet.open && document.activeElement?.tagName !== 'TEXTAREA') render();
   });
 
   applyLook();
-  route = parse();
-  render(false);
+  loadLanguage().then(() => {
+    // Count in-app steps so Back never leaves the app.
+    history.scrollRestoration = 'manual';
+    depth = history.state?.depth || 0;
+    if (history.state?.depth === undefined) history.replaceState({ depth: 0 }, '');
+    window.addEventListener('hashchange', () => {
+      const back = history.state?.depth !== undefined;
+      if (!back) history.replaceState({ depth: depth + 1 }, '');
+      depth = history.state.depth;
+      navigate(back);
+    });
+    route = parse();
+    flash = route.vs || [];
+    render(false);
+    settle();
+  });
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
