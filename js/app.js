@@ -3,6 +3,7 @@
 
   const { STORIES, VERSES, CedarBible: B, CedarText: T, CedarBook: Book } = window;
   const t = T.t;
+  const { APPS, appIcon, greeting } = window.VLIN;
   const byId = new Map(STORIES.map(s => [s.id, s]));
   // A short route through the whole story of the Bible for someone brand new.
   const PATH = ['ot-01','ot-02','ot-06','ot-13','ot-15','ot-23','nt-01','nt-02','nt-24','nt-04','nt-11','nt-15','nt-16','nt-29','nt-19'];
@@ -126,12 +127,13 @@
   const auth = window.CedarAuth || { enabled: false };
   const sync = { status: '', busy: false, again: false, timer: 0, last: 0 };
   const LIMIT = 700000; // One record holds 1 MB, shared with the other vLin apps.
-  const SYNC_TEXT = { ok: 'Saved to your account', busy: 'Saving to your account…', waiting: 'Waiting for a connection. Your changes are safe on this device.', denied: 'Your account isn’t accepting changes yet. They are safe on this device.', full: 'There is too much to save to your account. Your changes are safe on this device.' };
+  const SYNC_TEXT = { ok: 'Synced to your account', busy: 'Syncing…', waiting: 'Waiting for a connection. Your changes are safe on this device.', denied: 'Your account isn’t accepting changes yet. They are safe on this device.', full: 'There is too much to save to your account. Your changes are safe on this device.' };
   function setSync(status) {
     sync.status = status;
     const el = $('#syncState');
-    if (el) el.textContent = t(SYNC_TEXT[status] || SYNC_TEXT.busy);
+    if (el) el.innerHTML = syncLine();
   }
+  const syncLine = () => sync.status === 'ok' ? `<span class="ready">${icon('check')} ${t(SYNC_TEXT.ok)}</span>` : `<span class="sub">${t(SYNC_TEXT[sync.status] || SYNC_TEXT.busy)}</span>`;
   function queueSync(wait = 1500) {
     if (!auth.user) return;
     clearTimeout(sync.timer);
@@ -342,16 +344,23 @@
   /* ---------- account ---------- */
   const form = { mode: 'in', email: '' };
 
+  const avatar = (name, photo) => {
+    const letters = String(name || '?').trim().split(/\s+/).slice(0, 2).map(w => [...w][0] || '').join('').toUpperCase();
+    return `<span class="avatar" aria-hidden="true">${esc(letters)}${/^https:\/\//.test(photo || '') ? `<img src="${esc(photo)}" alt="" referrerpolicy="no-referrer" />` : ''}</span>`;
+  };
+  // A photo that fails to load gives way to the initials underneath.
+  document.addEventListener('error', e => { if (e.target.closest?.('.avatar')) e.target.remove(); }, true);
+
   function accountCard() {
     if (!auth.enabled) return '';
     const u = auth.user;
     const body = u ? `
-        <p><b class="clip" style="display:block">${esc(u.name || u.email)}</b>${u.name ? `<span class="sub clip" style="display:block">${esc(u.email)}</span>` : ''}</p>
-        <p class="sub" id="syncState" role="status">${t(SYNC_TEXT[sync.status] || SYNC_TEXT.busy)}</p>
+        <div class="author">${avatar(u.name || u.email, u.photo)}<span><b class="clip">${esc(u.name || u.email)}</b>${u.name ? `<span class="sub clip">${esc(u.email)}</span>` : ''}</span></div>
+        <p id="syncState" role="status">${syncLine()}</p>
         <button type="button" class="btn wide" data-action="signOut">${t('Sign out')}</button>`
       : auth.status === 'loading' ? `<p class="sub">${t('Checking your account…')}</p>`
-      : auth.status === 'offline' ? `<p class="sub">${t('Connect to the internet to sign in.')}</p>`
-      : `<p class="sub">${t('Sign in to keep your notes, highlights and progress on all your devices.')}</p><a class="btn primary wide" href="#/signin">${t('Sign in or create account')}</a>`;
+      : auth.status === 'offline' ? `<p class="sub">${t('Connect to the internet to sign in.')}</p><button type="button" class="btn wide" data-action="retryAuth">${t('Try again')}</button>`
+      : `<p class="sub">${t('Keeps your notes, highlights and progress on all your devices. The same account works in the other vLin apps.')}</p><a class="btn primary wide" href="#/signin">${t('Sign in or create account')}</a>`;
     return `<h2>${t('Account')}</h2><section class="card stack">${body}</section>`;
   }
 
@@ -394,8 +403,6 @@
 
   /* ---------- screens ---------- */
   function today() {
-    const h = new Date().getHours();
-    const hello = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
     const raw = nextOnPath();
     const next = raw && local(raw);
     const done = PATH.filter(id => state.read.includes(id)).length;
@@ -403,8 +410,8 @@
     const place = B.format([{ ...here(), v: 0, c2: here().c }], state.lang);
     return `
       <header class="head">
-        <div><h1>${t(hello)}</h1><p class="sub">${t('One story at a time.')}</p></div>
-        <img class="logo" src="icons/icon.svg" alt="Cedar" width="46" height="46" />
+        <div><h1 id="hello">${t(greeting())}</h1><p class="sub">${t('One story at a time.')}</p></div>
+        <div class="brand"><img class="logo" src="icons/icon.svg" alt="" width="46" height="46" />Cedar</div>
       </header>
       <a class="hero" href="#/${next ? 'story/' + next.id : 'stories'}">
         <small>${next ? t('START HERE · {n} OF {total}', { n: done + 1, total: PATH.length }) : t('PATH COMPLETE')}</small>
@@ -494,14 +501,14 @@
       <h2>${t('My note')}</h2>
       <section class="card">
         <textarea id="storyNote" data-story="${s.id}" placeholder="${t('Thoughts, questions or a prayer…')}" aria-label="${t('My note')}">${esc(note?.text || '')}</textarea>
-        <p class="saved-hint">${savedHint()}</p>
+        <p class="hint">${savedHint()}</p>
       </section>
 
       <h2>${t('Go deeper')}</h2>
       <section class="card">
         <p class="label">${t('Read the whole passage')}</p>
         <div class="stack">${B.parse(s.ref).map(r => `<a class="btn wide" href="${refHash(r)}">${icon('book')} ${t('Read {ref}', { ref: esc(B.format([r], state.lang)) })}</a>`).join('')}</div>
-        ${zh() ? '' : `<p class="saved-hint">${t('Also on Bible Gateway:')} ${['NIV', 'ESV'].map(v => `<a target="_blank" rel="noopener" href="${outside(v)}">${v}</a>`).join(' · ')}</p>`}
+        ${zh() ? '' : `<p class="hint">${t('Also on Bible Gateway:')} ${['NIV', 'ESV'].map(v => `<a target="_blank" rel="noopener" href="${outside(v)}">${v}</a>`).join(' · ')}</p>`}
       </section>
       <details class="card">
         <summary>${t('Who, when and more verses')} ${icon('chev')}</summary>
@@ -515,14 +522,14 @@
           ${s.keys.map(r => `<div class="kv"><p ${verseLang()}>${esc(verseText(r))}</p>${refLink(r)}</div>`).join('')}
         </div>
       </details>
-      <div class="family">${FAMILY.map(a => `<a target="_blank" rel="noopener" href="${esc(a.url)}">${icon(a.icon)} ${t(a.story)}</a>`).join('')}</div>
+      <div class="family">${LINKS.map(a => `<a target="_blank" rel="noopener" href="${esc(a.url)}">${icon(a.icon)} ${t(a.story)}</a>`).join('')}</div>
 
       <h2>${t('Next')}</h2>
       ${storyRow(next, icon('next'))}`;
   }
 
   /* ---------- Bible ---------- */
-  const FAMILY = window.CEDAR_FAMILY || [];
+  const LINKS = window.CEDAR_STORY_LINKS || [];
   const picked = new Set(); // Verses tapped on the open chapter.
   let flash = [];           // Verses to point out after opening a link.
   let failed = false;
@@ -570,7 +577,7 @@
       <section class="scripture">${rows}</section>
       <div class="turn">${turn(-1, 'l')}${turn(1, 'r')}</div>
       ${related.length ? `<h2>${t('Stories in this chapter')}</h2>${related.map(id => storyRow(byId.get(id))).join('')}` : ''}
-      <p class="saved-hint" style="text-align:center;margin-top:22px">${t(version()[2])} · ${t('Public domain')}</p>`;
+      <p class="hint" style="text-align:center;margin-top:22px">${t(version()[2])} · ${t('Public domain')}</p>`;
   }
 
   // Loads the open book if needed, then draws it and moves to the right place.
@@ -669,7 +676,7 @@
   function noteSheet(n) {
     openSheet(esc(B.keyLabel(n.ref, state.lang)), `
       <textarea id="verseNote" class="big" data-id="${esc(n.id)}" data-ref="${esc(n.ref)}" placeholder="${t('What stands out to you?')}" aria-label="${t('Note')}">${esc(n.text)}</textarea>
-      <p class="saved-hint">${savedHint()}</p>
+      <p class="hint">${savedHint()}</p>
       <div class="pair"><button type="button" class="btn danger" data-action="deleteNote" data-value="${esc(n.id)}">${t('Delete')}</button><button type="button" class="btn primary" data-action="closeSheet">${t('Done')}</button></div>`);
   }
 
@@ -759,12 +766,12 @@
     return `
       <header class="head">
         ${backButton()}
-        <button type="button" class="btn danger" data-action="deleteNote" data-value="${esc(id)}">${t('Delete')}</button>
+        <button type="button" class="btn small danger" data-action="deleteNote" data-value="${esc(id)}">${t('Delete')}</button>
       </header>
       ${at ? `<section class="card" style="margin-bottom:12px"><p class="label">${esc(B.keyLabel(n.ref, state.lang))}</p><p class="verse small" data-fill="${n.ref}" ${verseLang()}></p>
         <a class="ref" href="${bibleHash(at.b, at.c, at.vs)}">${t('Read in the Bible')}${icon('next')}</a></section>` : ''}
       <textarea id="freeNote" class="big" data-id="${esc(id)}" data-ref="${esc(n?.ref || '')}" placeholder="${t('Start writing…')}" aria-label="${t('Note')}">${esc(n?.text || '')}</textarea>
-      <p class="saved-hint">${savedHint()}</p>`;
+      <p class="hint">${savedHint()}</p>`;
   }
 
   /* ---------- me ---------- */
@@ -795,6 +802,7 @@
 
   function me() {
     const support = supportLinks();
+    const iphone = /iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone;
     return `
       <header class="head"><div><h1>${t('Me')}</h1><p class="sub">${t('Progress and settings')}</p></div></header>
       <div class="stats">
@@ -811,9 +819,9 @@
         <div class="setting"><span>${t('Text size')}</span>${seg('size', state.size, [['s', t('Small')], ['m', t('Medium')], ['l', t('Large')]])}</div>
         ${'caches' in window ? `<div class="setting"><span>${t('Read offline')}</span><div id="offline">${offlineButton()}</div></div>` : ''}
       </section>
-      ${FAMILY.length ? `<h2>${t('More from vLin')}</h2>
-      ${FAMILY.map(a => `<a class="row" target="_blank" rel="noopener" href="${esc(a.url)}"><span class="badge ${a.color}">${icon(a.icon)}</span><span class="grow"><b>${esc(a.name)}</b><span class="sub">${t(a.about)}</span></span>${icon('out')}</a>`).join('')}
-      <p class="saved-hint" style="margin:10px 4px 0">${t('Cedar is part of a small family of apps made to work side by side.')}</p>` : ''}
+      ${iphone ? `<h2>${t('Add to your Home Screen')}</h2><section class="card"><p class="sub">${t('In Safari, tap Share, then Add to Home Screen. Cedar opens full screen like an app.')}</p></section>` : ''}
+      <h2>${t('More from vLin')}</h2>
+      ${APPS.filter(a => a.name !== 'Cedar').map(a => `<a class="row" target="_blank" rel="noopener" href="${a.url}">${appIcon(a)}<span class="grow"><b>${a.name}</b><span class="sub">${t(a.about)}</span></span>${icon('out')}</a>`).join('')}
       <h2>${t('Your data')}</h2>
       <section class="card stack">
         <p class="sub">${t(signedIn ? 'Your progress, highlights and notes are saved to your account and follow you to any device where you sign in.' : auth.enabled ? 'Your progress, highlights and notes stay on this device. Sign in to keep them in your account, or back them up so you don’t lose them.' : 'Your progress, highlights and notes stay on this device. Back them up so you don’t lose them.')}</p>
@@ -821,15 +829,15 @@
         <label class="btn wide">${t('Restore a backup')}<input id="import" type="file" accept="application/json,.json" hidden /></label>
         <button type="button" class="btn danger wide" data-action="reset">${t('Erase progress and notes')}</button>
       </section>
-      <details class="card" style="margin-top:26px">
+      <details class="card about">
         <summary>${t('About Cedar')} ${icon('chev')}</summary>
         <div class="more stack">
           ${support ? `<p>${t('Cedar is free. If it has helped you, you can support the work. Giving is completely optional.')}</p>${support}` : ''}
           <p class="sub">${t('Bible text: Berean Standard Bible, King James Version and Chinese Union Version, all public domain.')}</p>
           <p class="sub">${t('Related verses:')} <a target="_blank" rel="noopener" href="https://www.openbible.info/labs/cross-references/">OpenBible.info</a> (CC BY)</p>
-          <p class="sub">${t('Made by vLin')} · © 2026</p>
         </div>
-      </details>`;
+      </details>
+      <p class="foot"><img class="logo" src="icons/icon.svg" alt="" width="26" height="26" />${t('Cedar by vLin, © 2026')}</p>`;
   }
 
   const BASICS = [
@@ -1065,6 +1073,7 @@
 
     // Account
     authMode: v => { form.email = $('#authEmail').value; form.mode = v; render(false); },
+    retryAuth: () => { auth.status = 'loading'; render(); auth.load(); },
     google: () => authStep(auth.google),
     signOut: () => authStep(async () => { await Promise.race([syncNow(), new Promise(r => setTimeout(r, 4000))]); return auth.signOut(); }, () => toast(t('Signed out. A copy stays on this device.'))),
 
@@ -1186,6 +1195,16 @@
   }, { passive: true });
 
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyLook);
+  // An app left open keeps up with the clock: a new greeting, and a new day’s verse and story.
+  let shownDay = dayNumber();
+  function tick() {
+    if (route.name !== 'today' || document.hidden) return;
+    if (dayNumber() !== shownDay) { shownDay = dayNumber(); render(); }
+    const el = $('#hello');
+    if (el) el.textContent = t(greeting());
+  }
+  setInterval(tick, 30000);
+  document.addEventListener('visibilitychange', tick);
   // Keep two open tabs from overwriting each other.
   window.addEventListener('storage', e => {
     if (e.key && !e.key.startsWith('Cedar_')) return;

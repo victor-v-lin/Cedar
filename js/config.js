@@ -4,8 +4,21 @@ window.CEDAR_SUPPORT = {
   github: ''  // e.g. https://github.com/sponsors/yourname
 };
 
-// The vLin family of apps, shown under Me and at the end of each story.
-window.CEDAR_FAMILY = [
-  { name: 'Altar', icon: 'flame', color: 'gold', url: 'https://victor-v-lin.github.io/Altar/', about: 'Pray with friends and family', story: 'Pray about it in Altar' },
-  { name: 'Deeper', icon: 'chat', color: 'blue', url: 'https://victor-v-lin.github.io/Deeper/', about: 'Conversation starters that go deeper, for Christians and non-Christians', story: 'Talk about it in Deeper' }
+/* ===== vLin shared: the same block in every app. The pictures are the real app icons. ===== */
+const VLIN_APPS = [
+  { name: 'Cedar', about: 'Easy Bible stories and the whole Bible', icon: '<rect width="512" height="512" fill="#2C6A4A"/><path fill="#F6E2B3" stroke="#F6E2B3" stroke-width="10" stroke-linejoin="round" d="M256 92l56 76H200zM220 168h72l66 82H154zM196 250h120l78 84H118zM236 334h40v86h-40z"/>' },
+  { name: 'Altar', about: 'Pray with friends and family', icon: '<rect width="512" height="512" fill="#8F5A2E"/><g transform="translate(48 56) scale(13)" fill="none" stroke="#FBEBD3" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4.5C14.2 7.2 12.8 9.2 12.8 11.4a3.2 3.2 0 0 0 6.4 0C19.2 9.2 17.8 7.2 16 4.5zM7.5 18.5h17M10 18.5v7M22 18.5v7M6.5 25.5h19"/></g>' },
+  { name: 'Deeper', about: 'Conversation starters that go deeper', icon: '<rect width="512" height="512" fill="#176B7D"/><path fill="#F6E2B3" stroke="#F6E2B3" stroke-width="10" stroke-linejoin="round" d="M178 116h156a66 66 0 0 1 66 66v106a66 66 0 0 1-66 66h-44l-34 50-34-50h-44a66 66 0 0 1-66-66V182a66 66 0 0 1 66-66z"/><path fill="none" stroke="#176B7D" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" d="M196 210l60 60 60-60"/>' },
+  { name: 'Write', about: 'A quiet, fast place for your notes', icon: '<rect width="512" height="512" fill="#0b0b0d"/><g transform="scale(2.8445)" fill="none" stroke-width="20" stroke-linecap="round"><path d="M38 62 60 126" stroke="#22376f"/><path d="M60 126 88 74" stroke="#34549f"/><path d="M88 74 112 126" stroke="#4a73d6"/><path d="M112 126 142 48" stroke="#7299ff"/></g>' },
+  { name: 'FirstIndex', about: 'Learn investing from the very beginning', icon: '<rect width="512" height="512" fill="#0b0b0d"/><g transform="scale(2.8445)" fill="#30d158"><rect x="42" y="102" width="24" height="40" rx="12" opacity=".35"/><rect x="78" y="72" width="24" height="70" rx="12" opacity=".65"/><rect x="114" y="38" width="24" height="104" rx="12"/></g>' }
+].map(a => ({ ...a, url: `https://victor-v-lin.github.io/${a.name}/` }));
+const appIcon = a => `<svg class="appicon" viewBox="0 0 512 512" aria-hidden="true">${a.icon}</svg>`;
+const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 12 ? 'Good morning' : h >= 12 && h < 17 ? 'Good afternoon' : 'Good evening'; };
+/* ===== end of vLin shared ===== */
+window.VLIN = { APPS: VLIN_APPS, appIcon, greeting };
+
+// Links at the end of each story.
+window.CEDAR_STORY_LINKS = [
+  { icon: 'flame', url: 'https://victor-v-lin.github.io/Altar/', story: 'Pray about it in Altar' },
+  { icon: 'chat', url: 'https://victor-v-lin.github.io/Deeper/', story: 'Talk about it in Deeper' }
 ];

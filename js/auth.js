@@ -24,7 +24,7 @@
         auth = sdk.getAuth(app);
         auth.languageCode = window.CedarText?.lang === 'zh' ? 'zh-TW' : 'en'; // Language of the emails it sends.
         sdk.onAuthStateChanged(auth, user => {
-          api.user = user && { uid: user.uid, name: user.displayName || '', email: user.email || '' };
+          api.user = user && { uid: user.uid, name: user.displayName || '', email: user.email || '', photo: user.photoURL || '' };
           api.status = 'ready';
           announce();
         });
