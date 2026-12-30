@@ -124,6 +124,17 @@ textarea.big { min-height: 48dvh; }
 .dock .main[aria-pressed="true"] { background: var(--green-soft); color: var(--green); }
 .dock .main[aria-pressed="true"] svg { fill: none; }
 
+.google { background: var(--card); box-shadow: var(--shadow); }
+.google svg { stroke: none; }
+.btn:disabled { opacity: .55; cursor: default; }
+.or { text-align: center; color: var(--muted); margin: 14px 0; }
+.field { display: block; font-size: .9rem; font-weight: 600; }
+.field input { display: block; width: 100%; min-height: 50px; margin-top: 6px; border: 0; border-radius: 16px; background: var(--soft); padding: 0 14px; font-size: 1.05rem; font-weight: 400; }
+.error { color: var(--danger); font-size: .9rem; }
+.error:empty { display: none; }
+.swaps { display: flex; flex-direction: column; align-items: center; margin-top: 10px; }
+.link { min-height: 44px; padding: 0 12px; color: var(--green); font-weight: 600; }
+
 .toast { position: fixed; z-index: 30; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 92px); background: var(--text); color: var(--bg); padding: 10px 18px; border-radius: 99px; font-size: .9rem; font-weight: 600; white-space: nowrap; }
 .enter { animation: enter .22s ease both; }
 @keyframes enter { from { opacity: 0; transform: translateY(8px); } }
