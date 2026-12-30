@@ -9,7 +9,18 @@
 - `js/verses.js`: key verse text in all three versions
 - `data/`: Bible text and related verses, one file per book. Rebuild with `tools/build-bible.py`
 - `js/firebase-config.js`, `js/auth.js`: Google and email/password sign-in. The site's domain must be listed in Firebase under Authentication > Settings > Authorized domains
+- `js/book.js`: merges what a person saved on different devices; newest change wins
 - `sw.js`: offline cache
+
+## Accounts and sync
+
+Notes, highlights, bookmarks and progress sync to Firestore at `users/{uid}`, in a field named `cedar`. Altar and Deeper use other fields of the same record, and Cedar writes only its own. The Firestore rules must let a signed-in person read and write their own record:
+
+```
+match /users/{uid} {
+  allow read, write: if request.auth != null && request.auth.uid == uid;
+}
+```
 
 **When you change any file,** raise `V` in `sw.js` and every `?v=` in `index.html` and `manifest.webmanifest` to the same new number, or people will keep seeing the old copy. When `data/` changes, also rename `cedar-bible-1` in `sw.js` and `js/bible.js`.
 

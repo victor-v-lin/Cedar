@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const { STORIES, VERSES, CedarBible: B, CedarText: T } = window;
+  const { STORIES, VERSES, CedarBible: B, CedarText: T, CedarBook: Book } = window;
   const t = T.t;
   const byId = new Map(STORIES.map(s => [s.id, s]));
   // A short route through the whole story of the Bible for someone brand new.
@@ -56,18 +56,159 @@
     query: '',
     notesTab: 'notes'
   };
-  function loadData() {
-    state.saved = cleanIds(readJson('Cedar_saved', []));
-    state.read = cleanIds(readJson('Cedar_learned', []));
-    state.notes = cleanNotes(readJson('Cedar_notes', []));
-    state.marks = cleanMarks(readJson('Cedar_marks', {}));
+
+  /* ---------- saving ---------- */
+  // state is what the screens use; book is the same data with times and removals, ready to merge (see book.js).
+  let book = Book.empty();
+  let owner = '';                                   // The account this device's data belongs to.
+  let signedIn = read('Cedar_signed', '') === '1';  // Remembered, so signed-in people sync from the start.
+
+  function showBook() {
+    const on = kind => cleanIds(Object.entries(book[kind]).filter(([, e]) => e[0]).sort((a, z) => a[1][1] - z[1][1]).map(([id]) => id));
+    state.saved = on('saved');
+    state.read = on('read');
+    state.marks = cleanMarks(Object.fromEntries(Object.entries(book.marks).filter(([, m]) => m[0])));
+    // A note that is open but still empty isn't in the book yet; keep it.
+    const blank = (state.notes || []).filter(n => !n.text.trim() && (!book.notes[n.id] || book.notes[n.id].gone));
+    state.notes = [...cleanNotes(Object.entries(book.notes).filter(([, n]) => !n.gone).map(([id, n]) => ({ id, ...n }))), ...blank];
   }
+  function loadData() {
+    owner = read('Cedar_owner', '');
+    const stored = readJson('Cedar_book', null);
+    if (stored) book = Book.clean(stored);
+    else {
+      // From before syncing. No times were kept for these, so anything newer wins.
+      const all = v => Object.fromEntries(cleanIds(v).map(id => [id, [1, 1]]));
+      book = Book.clean({
+        saved: all(readJson('Cedar_saved', [])), read: all(readJson('Cedar_learned', [])), marks: cleanMarks(readJson('Cedar_marks', {})),
+        notes: Object.fromEntries(cleanNotes(readJson('Cedar_notes', [])).map(({ id, ...n }) => [id, n]))
+      });
+      if (keepBook()) ['Cedar_saved', 'Cedar_learned', 'Cedar_marks', 'Cedar_notes'].forEach(forget);
+    }
+    showBook();
+  }
+  const forget = key => { try { localStorage.removeItem(key); } catch (_) {} };
+  const keepBook = () => write('Cedar_book', JSON.stringify(book));
+  function setOwner(uid) { owner = uid; if (uid) write('Cedar_owner', uid); else forget('Cedar_owner'); }
+
+  // Writes what changed in state into the book, with the time it changed.
+  function persist() {
+    let changed = false;
+    const stamp = last => Math.max(Date.now(), (last || 0) + 1);
+    const put = (kind, id, e) => { book[kind][id] = e; changed = true; };
+    for (const kind of ['saved', 'read']) {
+      const now = new Set(state[kind]);
+      for (const id of now) if (!book[kind][id]?.[0]) put(kind, id, [1, stamp(book[kind][id]?.[1])]);
+      for (const [id, e] of Object.entries(book[kind])) if (e[0] && byId.has(id) && !now.has(id)) put(kind, id, [0, stamp(e[1])]);
+    }
+    const full = new Map(state.notes.filter(n => n.text.trim()).map(n => [n.id, n]));
+    for (const n of full.values()) {
+      const e = book.notes[n.id];
+      if (e && !e.gone && e.text === n.text) continue;
+      if (e && n.updated <= e.updated) n.updated = stamp(e.updated);
+      put('notes', n.id, { text: n.text, ...(n.storyId ? { storyId: n.storyId } : {}), ...(n.ref ? { ref: n.ref } : {}), updated: n.updated });
+    }
+    for (const [id, e] of Object.entries(book.notes)) if (!e.gone && !full.has(id)) put('notes', id, { gone: 1, updated: stamp(e.updated) });
+    for (const [k, m] of Object.entries(state.marks)) {
+      const e = book.marks[k];
+      if (e?.[0] === m[0]) continue;
+      if (e && m[1] <= e[1]) m[1] = stamp(e[1]);
+      put('marks', k, [m[0], m[1]]);
+    }
+    for (const [k, e] of Object.entries(book.marks)) if (e[0] && !state.marks[k]) put('marks', k, ['', stamp(e[1])]);
+    if (!changed) return;
+    keepBook();
+    if (auth.user) setSync('busy');
+    queueSync();
+  }
+
+  /* ---------- syncing ---------- */
+  const auth = window.CedarAuth || { enabled: false };
+  const sync = { status: '', busy: false, again: false, timer: 0, last: 0 };
+  const LIMIT = 700000; // One record holds 1 MB, shared with the other vLin apps.
+  const SYNC_TEXT = { ok: 'Saved to your account', busy: 'Saving to your account…', waiting: 'Waiting for a connection. Your changes are safe on this device.', denied: 'Your account isn’t accepting changes yet. They are safe on this device.', full: 'There is too much to save to your account. Your changes are safe on this device.' };
+  function setSync(status) {
+    sync.status = status;
+    const el = $('#syncState');
+    if (el) el.textContent = t(SYNC_TEXT[status] || SYNC_TEXT.busy);
+  }
+  function queueSync(wait = 1500) {
+    if (!auth.user) return;
+    clearTimeout(sync.timer);
+    sync.timer = setTimeout(syncNow, wait);
+  }
+
+  async function syncNow() {
+    if (!auth.user) return;
+    clearTimeout(sync.timer);
+    if (sync.busy) { sync.again = true; return; }
+    sync.busy = true;
+    sync.again = false;
+    const { uid } = auth.user;
+    const mine = () => auth.user?.uid === uid;
+    let status = 'ok';
+    let agreed = null;
+    if (sync.status !== 'ok') setSync('busy');
+    try {
+      await auth.exchange(uid, stored => {
+        let remote = null;
+        if (stored?.book) { try { remote = Book.clean(JSON.parse(stored.book)); } catch (_) { throw new Error('unreadable'); } }
+        remote ||= Book.empty();
+        agreed = owner === uid ? Book.merge(book, remote) : Book.join(book, remote, Date.now());
+        if (Book.same(agreed, remote)) return null;
+        const text = JSON.stringify(agreed);
+        if (new Blob([text]).size > LIMIT) throw Object.assign(new Error('full'), { code: 'full' });
+        return { v: 1, book: text };
+      });
+      if (mine()) {
+        if (owner !== uid) setOwner(uid);
+        sync.last = Date.now();
+        // Something may have been typed while this was on its way.
+        const next = Book.merge(book, agreed);
+        if (!Book.same(next, agreed)) sync.again = true;
+        if (!Book.same(next, book)) { book = next; keepBook(); showBook(); refresh(); }
+      }
+    } catch (e) {
+      status = e?.code === 'full' ? 'full' : /permission-denied/.test(e?.code) ? 'denied' : 'waiting';
+      if (mine() && status === 'waiting') sync.timer = setTimeout(syncNow, 30000);
+    } finally {
+      sync.busy = false;
+      if (mine()) setSync(status);
+      if (auth.user && (!mine() || (sync.again && status === 'ok'))) queueSync(mine() ? 800 : 0);
+    }
+  }
+
+  // Shows data from another device without interrupting typing or an open sheet.
+  function refresh() {
+    sync.stale = sheet.open || picked.size > 0 || /^(TEXTAREA|INPUT)$/.test(document.activeElement?.tagName);
+    if (sync.stale) return;
+    if (route.name === 'note' && !state.notes.some(n => n.id === route.arg)) { location.hash = '#/notes'; return; }
+    if (route.name !== 'signin') render();
+  }
+
+  // Once they finish typing, catch up. The pause lets a tap on a button land first.
+  document.addEventListener('focusout', () => { if (sync.stale) setTimeout(refresh, 400); });
+
+  // Each account's data stays its own when people share a device.
+  function switchOwner(uid) {
+    if (!owner || owner === uid) return;
+    write('Cedar_book_' + owner, JSON.stringify(book));
+    book = Book.clean(readJson('Cedar_book_' + uid, null));
+    state.notes = [];
+    keepBook();
+    setOwner(uid);
+    forget('Cedar_book_' + uid);
+    showBook();
+    if (sheet.open) sheet.close();
+  }
+
   loadData();
-  const saveSaved = () => write('Cedar_saved', JSON.stringify(state.saved));
-  const saveRead = () => write('Cedar_learned', JSON.stringify(state.read));
-  const saveNotes = () => write('Cedar_notes', JSON.stringify(state.notes.filter(n => n.text.trim())));
-  const saveMarks = () => write('Cedar_marks', JSON.stringify(state.marks));
-  const saveAll = () => { saveSaved(); saveRead(); saveNotes(); saveMarks(); };
+
+  document.addEventListener('visibilitychange', () => {
+    if (!auth.user) return;
+    if (document.hidden) syncNow(); else if (Date.now() - sync.last > 30000) syncNow();
+  });
+  window.addEventListener('online', () => syncNow());
 
   /* ---------- language ---------- */
   const zh = () => state.lang === 'zh';
@@ -175,6 +316,7 @@
   const seg = (action, value, options) => `<span class="seg" role="group">${options.map(([v, label]) =>
     `<button type="button" data-action="${action}" data-value="${v}" aria-pressed="${v === value}">${label}</button>`).join('')}</span>`;
   const versionSeg = () => seg('trans', state.trans, zh() ? [VERSIONS[2], VERSIONS[0], VERSIONS[1]] : VERSIONS);
+  const savedHint = () => t(signedIn ? 'Saves automatically to your account.' : 'Saves automatically, only on this device.');
   const backButton = () => `<button type="button" class="round" data-action="back" aria-label="${t('Back')}">${icon('back')}</button>`;
 
   const bibleHash = (b, c, vs) => `#/bible/${b}/${c}${vs?.length ? '/' + B.runs(vs).map(([a, z]) => a === z ? a : `${a}-${z}`).join(',') : ''}`;
@@ -198,7 +340,6 @@
   }
 
   /* ---------- account ---------- */
-  const auth = window.CedarAuth || { enabled: false };
   const form = { mode: 'in', email: '' };
 
   function accountCard() {
@@ -206,10 +347,11 @@
     const u = auth.user;
     const body = u ? `
         <p><b class="clip" style="display:block">${esc(u.name || u.email)}</b>${u.name ? `<span class="sub clip" style="display:block">${esc(u.email)}</span>` : ''}</p>
+        <p class="sub" id="syncState" role="status">${t(SYNC_TEXT[sync.status] || SYNC_TEXT.busy)}</p>
         <button type="button" class="btn wide" data-action="signOut">${t('Sign out')}</button>`
       : auth.status === 'loading' ? `<p class="sub">${t('Checking your account…')}</p>`
       : auth.status === 'offline' ? `<p class="sub">${t('Connect to the internet to sign in.')}</p>`
-      : `<a class="btn primary wide" href="#/signin">${t('Sign in or create account')}</a>`;
+      : `<p class="sub">${t('Sign in to keep your notes, highlights and progress on all your devices.')}</p><a class="btn primary wide" href="#/signin">${t('Sign in or create account')}</a>`;
     return `<h2>${t('Account')}</h2><section class="card stack">${body}</section>`;
   }
 
@@ -352,7 +494,7 @@
       <h2>${t('My note')}</h2>
       <section class="card">
         <textarea id="storyNote" data-story="${s.id}" placeholder="${t('Thoughts, questions or a prayer…')}" aria-label="${t('My note')}">${esc(note?.text || '')}</textarea>
-        <p class="saved-hint">${t('Saves automatically, only on this device.')}</p>
+        <p class="saved-hint">${savedHint()}</p>
       </section>
 
       <h2>${t('Go deeper')}</h2>
@@ -492,7 +634,7 @@
     // Closing a verse note shows its marker, or removes it if the note is empty.
     if ($('#verseNote', sheet)) {
       state.notes = state.notes.filter(n => n.text.trim());
-      saveNotes();
+      persist();
       picked.clear();
       if (route.name === 'bible') render();
     }
@@ -526,8 +668,8 @@
 
   function noteSheet(n) {
     openSheet(esc(B.keyLabel(n.ref, state.lang)), `
-      <textarea id="verseNote" class="big" data-id="${esc(n.id)}" placeholder="${t('What stands out to you?')}" aria-label="${t('Note')}">${esc(n.text)}</textarea>
-      <p class="saved-hint">${t('Saves automatically, only on this device.')}</p>
+      <textarea id="verseNote" class="big" data-id="${esc(n.id)}" data-ref="${esc(n.ref)}" placeholder="${t('What stands out to you?')}" aria-label="${t('Note')}">${esc(n.text)}</textarea>
+      <p class="saved-hint">${savedHint()}</p>
       <div class="pair"><button type="button" class="btn danger" data-action="deleteNote" data-value="${esc(n.id)}">${t('Delete')}</button><button type="button" class="btn primary" data-action="closeSheet">${t('Done')}</button></div>`);
   }
 
@@ -621,8 +763,8 @@
       </header>
       ${at ? `<section class="card" style="margin-bottom:12px"><p class="label">${esc(B.keyLabel(n.ref, state.lang))}</p><p class="verse small" data-fill="${n.ref}" ${verseLang()}></p>
         <a class="ref" href="${bibleHash(at.b, at.c, at.vs)}">${t('Read in the Bible')}${icon('next')}</a></section>` : ''}
-      <textarea id="freeNote" class="big" data-id="${esc(id)}" placeholder="${t('Start writing…')}" aria-label="${t('Note')}">${esc(n?.text || '')}</textarea>
-      <p class="saved-hint">${t('Saves automatically, only on this device.')}</p>`;
+      <textarea id="freeNote" class="big" data-id="${esc(id)}" data-ref="${esc(n?.ref || '')}" placeholder="${t('Start writing…')}" aria-label="${t('Note')}">${esc(n?.text || '')}</textarea>
+      <p class="saved-hint">${savedHint()}</p>`;
   }
 
   /* ---------- me ---------- */
@@ -674,7 +816,7 @@
       <p class="saved-hint" style="margin:10px 4px 0">${t('Cedar is part of a small family of apps made to work side by side.')}</p>` : ''}
       <h2>${t('Your data')}</h2>
       <section class="card stack">
-        <p class="sub">${t(auth.enabled ? 'Your progress, highlights and notes stay on this device, even when you sign in. Back them up so you don’t lose them.' : 'Your progress, highlights and notes stay on this device. Back them up so you don’t lose them.')}</p>
+        <p class="sub">${t(signedIn ? 'Your progress, highlights and notes are saved to your account and follow you to any device where you sign in.' : auth.enabled ? 'Your progress, highlights and notes stay on this device. Sign in to keep them in your account, or back them up so you don’t lose them.' : 'Your progress, highlights and notes stay on this device. Back them up so you don’t lose them.')}</p>
         <button type="button" class="btn wide" data-action="export">${t('Save a backup')}</button>
         <label class="btn wide">${t('Restore a backup')}<input id="import" type="file" accept="application/json,.json" hidden /></label>
         <button type="button" class="btn danger wide" data-action="reset">${t('Erase progress and notes')}</button>
@@ -771,7 +913,7 @@
     scrollMemory[key(route)] = window.scrollY;
     if (sheet.open) sheet.close();
     // Drop notes that were left empty.
-    if (route.name === 'note') { state.notes = state.notes.filter(n => n.text.trim()); saveNotes(); }
+    if (route.name === 'note') { state.notes = state.notes.filter(n => n.text.trim()); persist(); }
     route = parse();
     picked.clear();
     failed = false;
@@ -822,7 +964,7 @@
       cleanNotes(data.notes).forEach(n => { if (!merged.has(n.id) || merged.get(n.id).updated < n.updated) merged.set(n.id, n); });
       state.notes = [...merged.values()];
       for (const [k, m] of Object.entries(cleanMarks(data.marks))) if (!state.marks[k] || state.marks[k][1] < m[1]) state.marks[k] = m;
-      saveAll();
+      persist();
       render();
       toast(t('Backup restored'));
     } catch (_) { toast(t('That file is not a Cedar backup')); }
@@ -869,8 +1011,8 @@
     theme: v => { state.theme = v; write('Cedar_theme', v); applyLook(); render(); },
     size: v => { state.size = v; write('Cedar_size', v); applyLook(); render(); },
     notesTab: v => { state.notesTab = v; render(); },
-    save: () => { state.saved = toggle(state.saved, route.arg); saveSaved(); renderDock(); toast(t(state.saved.includes(route.arg) ? 'Saved' : 'Removed')); },
-    read: () => { state.read = toggle(state.read, route.arg); saveRead(); renderDock(); toast(t(state.read.includes(route.arg) ? 'Nice work!' : 'Marked unread')); },
+    save: () => { state.saved = toggle(state.saved, route.arg); persist(); renderDock(); toast(t(state.saved.includes(route.arg) ? 'Saved' : 'Removed')); },
+    read: () => { state.read = toggle(state.read, route.arg); persist(); renderDock(); toast(t(state.read.includes(route.arg) ? 'Nice work!' : 'Marked unread')); },
     share: () => { const s = byId.get(route.arg); return send(quote(verseText(s.anchor), refName(s.anchor)), location.href, local(s).title); },
 
     // Bible
@@ -880,7 +1022,7 @@
       const keys = [...picked].map(v => `${route.b}.${route.c}.${v}`);
       const off = keys.every(k => state.marks[k]?.[0] === color);
       keys.forEach(k => { if (off) delete state.marks[k]; else state.marks[k] = [color, Date.now()]; });
-      saveMarks();
+      persist();
       picked.clear();
       render();
     },
@@ -924,7 +1066,7 @@
     // Account
     authMode: v => { form.email = $('#authEmail').value; form.mode = v; render(false); },
     google: () => authStep(auth.google),
-    signOut: () => authStep(auth.signOut, () => toast(t('Signed out'))),
+    signOut: () => authStep(async () => { await Promise.race([syncNow(), new Promise(r => setTimeout(r, 4000))]); return auth.signOut(); }, () => toast(t('Signed out. A copy stays on this device.'))),
 
     // Notes and data
     newNote: () => {
@@ -936,14 +1078,21 @@
       const n = state.notes.find(x => x.id === id);
       if (n?.text.trim() && !confirm(t('Delete this note?'))) return;
       state.notes = state.notes.filter(x => x.id !== id);
-      saveNotes();
+      persist();
       if (sheet.open) sheet.close(); else actions.back();
     },
     export: exportBackup,
     reset: () => {
-      if (!confirm(t('Erase all progress, bookmarks, highlights and notes on this device?'))) return;
+      if (!confirm(t(signedIn ? 'Erase all progress, bookmarks, highlights and notes from your account and all your devices?' : 'Erase all progress, bookmarks, highlights and notes on this device?'))) return;
       state.saved = []; state.read = []; state.notes = []; state.marks = {};
-      saveAll();
+      if (signedIn) persist();
+      else {
+        // Signed out, this clears the device only. An account keeps its copy until its owner erases it.
+        book = Book.empty();
+        setOwner('');
+        try { Object.keys(localStorage).filter(k => k.startsWith('Cedar_book_')).forEach(forget); } catch (_) {}
+        keepBook();
+      }
       render();
       toast(t('Erased'));
     }
@@ -978,11 +1127,11 @@
       const storyId = el.dataset.story || null;
       const id = el.dataset.id || 's-' + storyId;
       let n = state.notes.find(x => storyId ? x.storyId === storyId : x.id === id);
-      if (!n) { n = { id, storyId, text: '', updated: 0 }; state.notes.push(n); }
+      if (!n) { n = { id, storyId, ...(B.fromKey(el.dataset.ref) ? { ref: el.dataset.ref } : {}), text: '', updated: 0 }; state.notes.push(n); }
       n.text = el.value;
       n.updated = Date.now();
       if (storyId && !el.value.trim()) state.notes = state.notes.filter(x => x !== n);
-      saveNotes();
+      persist();
     }
   });
 
@@ -1001,6 +1150,11 @@
 
   // Fires once Firebase knows who is signed in, and again on every sign-in or sign-out.
   window.addEventListener('cedar-auth', () => {
+    if (auth.status === 'ready') {
+      signedIn = Boolean(auth.user);
+      if (signedIn) write('Cedar_signed', '1'); else { forget('Cedar_signed'); clearTimeout(sync.timer); sync.status = ''; }
+      if (signedIn) { switchOwner(auth.user.uid); syncNow(); }
+    }
     if (route.name === 'signin' && auth.user) {
       form.mode = 'in';
       form.email = '';
@@ -1055,6 +1209,7 @@
     flash = route.vs || [];
     render(false);
     settle();
+    if (signedIn) auth.load?.();
   });
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();

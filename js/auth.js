@@ -8,6 +8,8 @@
   let sdk = null;
   let auth = null;
   let loading = null;
+  let app = null;
+  let store = null;
 
   const api = window.CedarAuth = { enabled, status: enabled ? 'loading' : 'off', user: null };
   const announce = () => window.dispatchEvent(new Event('cedar-auth'));
@@ -16,12 +18,13 @@
     if (!enabled || auth) return Promise.resolve();
     return loading ||= (async () => {
       try {
-        const [app, authSdk] = await Promise.all([import(SDK + 'firebase-app.js'), import(SDK + 'firebase-auth.js')]);
+        const [appSdk, authSdk] = await Promise.all([import(SDK + 'firebase-app.js'), import(SDK + 'firebase-auth.js')]);
         sdk = authSdk;
-        auth = sdk.getAuth(app.initializeApp(config));
+        app = appSdk.initializeApp(config);
+        auth = sdk.getAuth(app);
         auth.languageCode = window.CedarText?.lang === 'zh' ? 'zh-TW' : 'en'; // Language of the emails it sends.
         sdk.onAuthStateChanged(auth, user => {
-          api.user = user && { name: user.displayName || '', email: user.email || '' };
+          api.user = user && { uid: user.uid, name: user.displayName || '', email: user.email || '' };
           api.status = 'ready';
           announce();
         });
@@ -72,7 +75,20 @@
   });
   api.signOut = () => attempt(() => sdk.signOut(auth));
 
-  // Loaded only when the Me or sign-in screen opens, so the rest of the app starts faster.
+  // Reads this person's Cedar data, lets merge() decide what to store, and writes it in one step.
+  // It lives at users/{uid} in the field "cedar". Altar and Deeper use other fields of the same record, so only that field is written.
+  api.exchange = async (uid, merge) => {
+    const fs = await import(SDK + 'firebase-firestore-lite.js');
+    store ||= fs.getFirestore(app);
+    const ref = fs.doc(store, 'users', uid);
+    await fs.runTransaction(store, async tx => {
+      if (auth.currentUser?.uid !== uid) throw new Error('signed out');
+      const next = merge((await tx.get(ref)).data()?.cedar);
+      if (next) tx.set(ref, { cedar: next }, { mergeFields: ['cedar'] });
+    });
+  };
+
+  // Loaded when the Me or sign-in screen opens, or at once for someone already signed in, so the rest of the app starts faster.
   let wanted = false;
   api.load = () => {
     wanted = true;

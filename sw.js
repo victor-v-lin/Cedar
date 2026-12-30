@@ -1,9 +1,9 @@
 // Raise V here and every ?v= in index.html together when any file changes.
-const V = 4;
+const V = 5;
 const CACHE = `cedar-v${V}`;
 const BIBLE = 'cedar-bible-1'; // Same name in js/bible.js. Kept between app updates.
 const ASSETS = ['./', `manifest.webmanifest?v=${V}`, 'icons/icon.svg', `icons/home-180.png?v=${V}`,
-  ...['css/app.css', 'js/config.js', 'js/i18n.js', 'js/bible.js', 'js/verses.js', 'js/stories.js', 'js/stories-zh.js', 'js/firebase-config.js', 'js/auth.js', 'js/app.js'].map(f => `${f}?v=${V}`)];
+  ...['css/app.css', 'js/config.js', 'js/i18n.js', 'js/bible.js', 'js/book.js', 'js/verses.js', 'js/stories.js', 'js/stories-zh.js', 'js/firebase-config.js', 'js/auth.js', 'js/app.js'].map(f => `${f}?v=${V}`)];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
