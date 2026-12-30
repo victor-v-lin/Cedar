@@ -1,11 +1,11 @@
 {
-  "name": "Cedar Stories",
+  "name": "Cedar \u2014 Easy Bible Stories",
   "short_name": "Cedar",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0D0D0F",
-  "theme_color": "#0D0D0F",
+  "background_color": "#F7F4EE",
+  "theme_color": "#F7F4EE",
   "icons": [
     {
       "src": "icons/icon-192.png",
