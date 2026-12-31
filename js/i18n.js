@@ -46,7 +46,7 @@
     'Save a backup': '儲存備份', 'Restore a backup': '還原備份', 'Erase progress and notes': '清除進度與筆記', 'Backup restored': '備份已還原', 'That file is not a Cedar backup': '這不是 Cedar 的備份檔', 'Erase all progress, bookmarks, highlights and notes on this device?': '要清除這部裝置上所有的進度、收藏、重點和筆記嗎？', 'Erased': '已清除',
     'Read offline': '離線閱讀', 'Download the {name}': '下載{name}', '{name} is ready offline': '{name}已可離線閱讀', 'Downloading… {n}%': '下載中… {n}%', 'Download stopped. Please try again.': '下載中斷，請再試一次。',
     'More from vLin': 'vLin 的其他應用程式', 'Pray with friends and family': '與家人朋友一起禱告', 'Conversation starters that go deeper': '開啟深度對話的話題',
-    'About Cedar': '關於 Cedar', 'Cedar is free. If it helps you, you can': 'Cedar 免費使用。如果對你有幫助，歡迎', 'support vLin on GitHub': '在 GitHub 上支持 vLin',
+    'About Cedar': '關於 Cedar', 'Cedar is free. If it helps you, you can support vLin on {venmo} or {github}.': 'Cedar 免費使用。如果對你有幫助，歡迎透過 {venmo} 或 {github} 支持 vLin。',
     'Bible text: Berean Standard Bible, King James Version and Chinese Union Version, all public domain.': '聖經經文：Berean Standard Bible、King James Version 與和合本，皆屬公有領域。', 'Related verses:': '相關經文：', 'Cedar by vLin, © 2026': 'Cedar，vLin 製作，© 2026',
     'A quiet, fast place for your notes': '安靜又快速的筆記空間', 'A quiet place to message friends': '安靜地和朋友傳訊息', 'The news and your markets in a few quiet minutes': '花幾分鐘，安靜看完新聞與市場', 'Learn investing from the very beginning': '從零開始學投資', 'Add to your Home Screen': '加入主畫面', 'In Safari, tap Share, then Add to Home Screen. Cedar opens full screen like an app.': '在 Safari 點「分享」，再點「加入主畫面」。Cedar 就會像應用程式一樣全螢幕開啟。',
     // Account

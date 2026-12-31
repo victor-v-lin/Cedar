@@ -826,7 +826,7 @@
         <div class="more stack">
           <p class="sub">${t('Bible text: Berean Standard Bible, King James Version and Chinese Union Version, all public domain.')}</p>
           <p class="sub">${t('Related verses:')} <a target="_blank" rel="noopener" href="https://www.openbible.info/labs/cross-references/">OpenBible.info</a> (CC BY)</p>
-          <p class="sub">${t('Cedar is free. If it helps you, you can')}${zh() ? '' : ' '}<a href="${SUPPORT}" target="_blank" rel="noopener">${t('support vLin on GitHub')}</a>${zh() ? '。' : '.'}</p>
+          <p class="sub">${t('Cedar is free. If it helps you, you can support vLin on {venmo} or {github}.', { venmo: `<a href="${SUPPORT.venmo}" target="_blank" rel="noopener">Venmo</a>`, github: `<a href="${SUPPORT.github}" target="_blank" rel="noopener">GitHub</a>` })}</p>
         </div>
       </details>
       <p class="foot"><img class="logo" src="icons/icon.svg" alt="" width="26" height="26" />${t('Cedar by vLin, © 2026')}</p>`;
