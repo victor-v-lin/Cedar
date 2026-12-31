@@ -826,7 +826,9 @@
         <div class="more stack">
           <p class="sub">${t('Bible text: Berean Standard Bible, King James Version and Chinese Union Version, all public domain.')}</p>
           <p class="sub">${t('Related verses:')} <a target="_blank" rel="noopener" href="https://www.openbible.info/labs/cross-references/">OpenBible.info</a> (CC BY)</p>
-          <p class="sub">${t('Cedar is free. If it helps you, you can support vLin on {venmo} or {github}.', { venmo: `<a href="${SUPPORT.venmo}" target="_blank" rel="noopener">Venmo</a>`, github: `<a href="${SUPPORT.github}" target="_blank" rel="noopener">GitHub</a>` })}</p>
+          <p class="sub">${t('Cedar is free. If it helps you, you can support vLin.')}</p>
+          <a class="btn wide" href="${SUPPORT.venmo}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/></svg> ${t('Support on Venmo')}</a>
+          <p class="sub" style="text-align:center">${t('or')} <a href="${SUPPORT.github}" target="_blank" rel="noopener">GitHub Sponsors</a></p>
         </div>
       </details>
       <p class="foot"><img class="logo" src="icons/icon.svg" alt="" width="26" height="26" />${t('Cedar by vLin, © 2026')}</p>`;
