@@ -126,7 +126,7 @@
   /* ---------- syncing ---------- */
   const auth = window.CedarAuth || { enabled: false };
   const sync = { status: '', busy: false, again: false, timer: 0, last: 0 };
-  const LIMIT = 700000; // One record holds 1 MB, shared with the other vLin apps.
+  const LIMIT = 700000; // One record holds 1 MB, shared with the other vLin Labs apps.
   const SYNC_TEXT = { ok: 'Synced to your account', busy: 'Syncing…', waiting: 'Waiting for a connection. Your changes are safe on this device.', denied: 'Your account isn’t accepting changes yet. They are safe on this device.', full: 'There is too much to save to your account. Your changes are safe on this device.' };
   function setSync(status) {
     sync.status = status;
@@ -360,7 +360,7 @@
         <button type="button" class="btn wide" data-action="signOut">${t('Sign out')}</button>`
       : auth.status === 'loading' ? `<p class="sub">${t('Checking your account…')}</p>`
       : auth.status === 'offline' ? `<p class="sub">${t('Connect to the internet to sign in.')}</p><button type="button" class="btn wide" data-action="retryAuth">${t('Try again')}</button>`
-      : `<p class="sub">${t('Keeps your notes, highlights and progress on all your devices. The same account works in the other vLin apps.')}</p><a class="btn primary wide" href="#/signin">${t('Sign in or create account')}</a>`;
+      : `<p class="sub">${t('Keeps your notes, highlights and progress on all your devices. The same account works in the other vLin Labs apps.')}</p><a class="btn primary wide" href="#/signin">${t('Sign in or create account')}</a>`;
     return `<h2>${t('Account')}</h2><section class="card stack">${body}</section>`;
   }
 
@@ -828,12 +828,12 @@
         <div class="more stack">
           <p class="sub">${t('Bible text: Berean Standard Bible, King James Version and Chinese Union Version, all public domain.')}</p>
           <p class="sub">${t('Related verses:')} <a target="_blank" rel="noopener" href="https://www.openbible.info/labs/cross-references/">OpenBible.info</a> (CC BY)</p>
-          <p class="sub">${t('Cedar is free. If it helps you, you can support vLin.')}</p>
+          <p class="sub">${t('Cedar is free. If it helps you, you can support vLin Labs.')}</p>
           <a class="btn wide" href="${SUPPORT.venmo}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/></svg> ${t('Support on Venmo')}</a>
           <p class="sub" style="text-align:center">${t('or')} <a href="${SUPPORT.github}" target="_blank" rel="noopener">GitHub Sponsors</a></p>
         </div>
       </details>
-      <p class="foot"><img class="logo" src="icons/icon.svg" alt="" width="26" height="26" />${t('Cedar by vLin, © 2026')}</p>`;
+      <p class="foot"><img class="logo" src="icons/icon.svg" alt="" width="26" height="26" />${t('Cedar by vLin Labs, © 2026')}</p>`;
   }
 
   const BASICS = [
