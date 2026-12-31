@@ -1,4 +1,4 @@
-/* ===== vLin shared styles. The same block is in Cedar, Altar, Deeper, Write and FirstIndex: change it in all five. Each app sets its own --accent below. ===== */
+/* ===== vLin shared styles. The same block is in Cedar, Altar, Deeper, Write, FirstIndex and Say: change it in all six. Each app sets its own --accent below. ===== */
 :root {
   --bg: #F7F4EE; --card: #FFFFFF; --soft: #EFEBE2; --text: #1D241F; --muted: #646C66;
   --line: rgba(29,36,31,.09); --accent: #2C6A4A; --on-accent: #FFFFFF; --accent-soft: #E2EFE6;

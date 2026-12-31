@@ -2,7 +2,7 @@
 
 75 short Bible stories for new Christians, the whole Bible with highlights, notes and related verses, and a full Traditional Chinese version. Part of the vLin family of apps. Plain HTML, CSS and JavaScript; no build step.
 
-- `js/config.js`: **donation links** (PayPal, GitHub Sponsors) and the other vLin apps. The support buttons stay hidden until a link is filled in
+- `js/config.js`: the vLin apps and the support link, the same block as in every app
 - `js/stories.js`, `js/stories-zh.js`: story content in English and Traditional Chinese, matched by id
 - `js/i18n.js`: interface text. The English wording is the key
 - `js/bible.js`: book list, reading references such as "John 3:16", loading and offline downloads

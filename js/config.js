@@ -1,21 +1,18 @@
-// Optional gifts. Paste a link to show "Support Cedar" under Me > About Cedar; leave both empty to hide it.
-window.CEDAR_SUPPORT = {
-  paypal: '', // e.g. https://www.paypal.com/paypalme/yourname
-  github: ''  // e.g. https://github.com/sponsors/yourname
-};
-
 /* ===== vLin shared: the same block in every app. The pictures are the real app icons. ===== */
 const VLIN_APPS = [
   { name: 'Cedar', about: 'Easy Bible stories and the whole Bible', icon: '<rect width="512" height="512" fill="#2C6A4A"/><path fill="#F6E2B3" stroke="#F6E2B3" stroke-width="10" stroke-linejoin="round" d="M256 92l56 76H200zM220 168h72l66 82H154zM196 250h120l78 84H118zM236 334h40v86h-40z"/>' },
   { name: 'Altar', about: 'Pray with friends and family', icon: '<rect width="512" height="512" fill="#8F5A2E"/><g transform="translate(48 56) scale(13)" fill="none" stroke="#FBEBD3" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4.5C14.2 7.2 12.8 9.2 12.8 11.4a3.2 3.2 0 0 0 6.4 0C19.2 9.2 17.8 7.2 16 4.5zM7.5 18.5h17M10 18.5v7M22 18.5v7M6.5 25.5h19"/></g>' },
   { name: 'Deeper', about: 'Conversation starters that go deeper', icon: '<rect width="512" height="512" fill="#176B7D"/><path fill="#F6E2B3" stroke="#F6E2B3" stroke-width="10" stroke-linejoin="round" d="M178 116h156a66 66 0 0 1 66 66v106a66 66 0 0 1-66 66h-44l-34 50-34-50h-44a66 66 0 0 1-66-66V182a66 66 0 0 1 66-66z"/><path fill="none" stroke="#176B7D" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" d="M196 210l60 60 60-60"/>' },
   { name: 'Write', about: 'A quiet, fast place for your notes', icon: '<rect width="512" height="512" fill="#0b0b0d"/><g transform="scale(2.8445)" fill="none" stroke-width="20" stroke-linecap="round"><path d="M38 62 60 126" stroke="#22376f"/><path d="M60 126 88 74" stroke="#34549f"/><path d="M88 74 112 126" stroke="#4a73d6"/><path d="M112 126 142 48" stroke="#7299ff"/></g>' },
-  { name: 'FirstIndex', about: 'Learn investing from the very beginning', icon: '<rect width="512" height="512" fill="#0b0b0d"/><g transform="scale(2.8445)" fill="#30d158"><rect x="42" y="102" width="24" height="40" rx="12" opacity=".35"/><rect x="78" y="72" width="24" height="70" rx="12" opacity=".65"/><rect x="114" y="38" width="24" height="104" rx="12"/></g>' }
+  { name: 'FirstIndex', about: 'Learn investing from the very beginning', icon: '<rect width="512" height="512" fill="#0b0b0d"/><g transform="scale(2.8445)" fill="#30d158"><rect x="42" y="102" width="24" height="40" rx="12" opacity=".35"/><rect x="78" y="72" width="24" height="70" rx="12" opacity=".65"/><rect x="114" y="38" width="24" height="104" rx="12"/></g>' },
+  { name: 'Say', about: 'A quiet place to message friends', icon: '<rect width="512" height="512" fill="#0b0b0d"/><g transform="scale(2.8445)" fill="none" stroke-width="20" stroke-linecap="round"><path d="M127 58C113 38 57 36 56 66 55 83 72 87 90 90" stroke="#8a3a80"/><path d="M90 90C108 93 125 97 124 114 123 144 67 142 53 122" stroke="#f08fe0"/></g>' },
+  { name: 'Brief', about: 'The news and your markets in a few quiet minutes', icon: '<rect width="512" height="512" fill="#5C3F74"/><rect x="126" y="112" width="260" height="288" rx="38" fill="#F6E2B3"/><path fill="none" stroke="#5C3F74" stroke-width="28" stroke-linecap="round" d="M178 180h156M178 228h92"/><path fill="none" stroke="#5C3F74" stroke-width="28" stroke-linecap="round" stroke-linejoin="round" d="M178 336l50-46 38 30 68-66"/>' }
 ].map(a => ({ ...a, url: `https://victor-v-lin.github.io/${a.name}/` }));
+const VLIN_SUPPORT = 'https://github.com/sponsors/victor-v-lin'; // Shown as one quiet line under About.
 const appIcon = a => `<svg class="appicon" viewBox="0 0 512 512" aria-hidden="true">${a.icon}</svg>`;
 const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 12 ? 'Good morning' : h >= 12 && h < 17 ? 'Good afternoon' : 'Good evening'; };
 /* ===== end of vLin shared ===== */
-window.VLIN = { APPS: VLIN_APPS, appIcon, greeting };
+window.VLIN = { APPS: VLIN_APPS, SUPPORT: VLIN_SUPPORT, appIcon, greeting };
 
 // Links at the end of each story.
 window.CEDAR_STORY_LINKS = [

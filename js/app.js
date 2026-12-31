@@ -3,7 +3,7 @@
 
   const { STORIES, VERSES, CedarBible: B, CedarText: T, CedarBook: Book } = window;
   const t = T.t;
-  const { APPS, appIcon, greeting } = window.VLIN;
+  const { APPS, SUPPORT, appIcon, greeting } = window.VLIN;
   const byId = new Map(STORIES.map(s => [s.id, s]));
   // A short route through the whole story of the Bible for someone brand new.
   const PATH = ['ot-01','ot-02','ot-06','ot-13','ot-15','ot-23','nt-01','nt-02','nt-24','nt-04','nt-11','nt-15','nt-16','nt-29','nt-19'];
@@ -793,15 +793,7 @@
     drawOffline();
   }
 
-  // Only links to PayPal or GitHub are ever shown here.
-  function supportLinks() {
-    const { paypal = '', github = '' } = window.CEDAR_SUPPORT || {};
-    return [[paypal, /^https:\/\/(www\.)?paypal\.(com|me)\/./, 'Give with PayPal'], [github, /^https:\/\/github\.com\/sponsors\/./, 'Sponsor on GitHub']]
-      .filter(([url, ok]) => ok.test(url)).map(([url, , label]) => `<a class="btn wide" target="_blank" rel="noopener" href="${esc(url)}">${t(label)}</a>`).join('');
-  }
-
   function me() {
-    const support = supportLinks();
     const iphone = /iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone;
     return `
       <header class="head"><div><h1>${t('Me')}</h1><p class="sub">${t('Progress and settings')}</p></div></header>
@@ -832,9 +824,9 @@
       <details class="card about">
         <summary>${t('About Cedar')} ${icon('chev')}</summary>
         <div class="more stack">
-          ${support ? `<p>${t('Cedar is free. If it has helped you, you can support the work. Giving is completely optional.')}</p>${support}` : ''}
           <p class="sub">${t('Bible text: Berean Standard Bible, King James Version and Chinese Union Version, all public domain.')}</p>
           <p class="sub">${t('Related verses:')} <a target="_blank" rel="noopener" href="https://www.openbible.info/labs/cross-references/">OpenBible.info</a> (CC BY)</p>
+          <p class="sub">${t('Cedar is free. If it helps you, you can')}${zh() ? '' : ' '}<a href="${SUPPORT}" target="_blank" rel="noopener">${t('support vLin on GitHub')}</a>${zh() ? '。' : '.'}</p>
         </div>
       </details>
       <p class="foot"><img class="logo" src="icons/icon.svg" alt="" width="26" height="26" />${t('Cedar by vLin, © 2026')}</p>`;
@@ -1168,6 +1160,7 @@
       form.mode = 'in';
       form.email = '';
       toast(t('You’re signed in'));
+      scrollMemory.me = 0; // Show the account, not where the page was left.
       if (depth > 0) history.back(); else go('#/me');
     } else if (route.name === 'me') render();
   });
