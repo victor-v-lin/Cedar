@@ -3,7 +3,7 @@
 
   const { STORIES, VERSES, CedarBible: B, CedarText: T, CedarBook: Book } = window;
   const t = T.t;
-  const { APPS, SUPPORT, appIcon, greeting } = window.VLIN;
+  const { LABS, SUPPORT, appIcon, greeting } = window.VLIN;
   const byId = new Map(STORIES.map(s => [s.id, s]));
   // A short route through the whole story of the Bible for someone brand new.
   const PATH = ['ot-01','ot-02','ot-06','ot-13','ot-15','ot-23','nt-01','nt-02','nt-24','nt-04','nt-11','nt-15','nt-16','nt-29','nt-19'];
@@ -812,8 +812,10 @@
         ${'caches' in window ? `<div class="setting"><span>${t('Read offline')}</span><div id="offline">${offlineButton()}</div></div>` : ''}
       </section>
       ${iphone ? `<h2>${t('Add to your Home Screen')}</h2><section class="card"><p class="sub">${t('In Safari, tap Share, then Add to Home Screen. Cedar opens full screen like an app.')}</p></section>` : ''}
-      <h2>${t('More from vLin')}</h2>
-      ${APPS.filter(a => a.name !== 'Cedar').map(a => `<a class="row" target="_blank" rel="noopener" href="${a.url}">${appIcon(a)}<span class="grow"><b>${a.name}</b><span class="sub">${t(a.about)}</span></span>${icon('out')}</a>`).join('')}
+      <h2>${t('Help us improve')}</h2>
+      <section class="card stack"><p class="sub">${t('Have ideas to make the app better? Share your feedback and contact us at')} <a href="mailto:${LABS.email}?subject=Cedar%20feedback">${LABS.email}</a></p><a class="btn wide" href="mailto:${LABS.email}?subject=Cedar%20feedback">${t('Share feedback')}</a></section>
+      <h2>${t('More from vLin Labs')}</h2>
+      <a class="row" target="_blank" rel="noopener" href="${LABS.url}">${appIcon(LABS)}<span class="grow"><b>vLin Labs</b><span class="sub">${t('See all our apps')}</span></span>${icon('out')}</a>
       <h2>${t('Your data')}</h2>
       <section class="card stack">
         <p class="sub">${t(signedIn ? 'Your progress, highlights and notes are saved to your account and follow you to any device where you sign in.' : auth.enabled ? 'Your progress, highlights and notes stay on this device. Sign in to keep them in your account, or back them up so you don’t lose them.' : 'Your progress, highlights and notes stay on this device. Back them up so you don’t lose them.')}</p>
