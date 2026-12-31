@@ -775,21 +775,14 @@
   }
 
   /* ---------- me ---------- */
-  const offline = { version: '', status: '', percent: 0 };
-  function offlineButton() {
-    const name = version()[1];
-    const mine = offline.version === state.trans;
-    if (mine && offline.status === 'saved') return `<p class="ready">${icon('check')} ${t('{name} is ready offline', { name })}</p>`;
-    if (offline.status === 'busy') return `<button type="button" class="btn wide" disabled>${t('Downloading… {n}%', { n: offline.percent })}</button>`;
-    return `<button type="button" class="btn wide" data-action="offline">${t('Download the {name}', { name })}</button>`;
-  }
-  const drawOffline = () => { const el = $('#offline'); if (el) el.innerHTML = offlineButton(); };
+  const offline = { saved: new Set(), busy: '', percent: 0 };
+  const DOWNLOADS = () => zh() ? [VERSIONS[2], VERSIONS[0], VERSIONS[1]] : [VERSIONS[0], VERSIONS[2], VERSIONS[1]];
+  const offlineRows = () => DOWNLOADS().map(([id, short, full]) => `<div class="setting"><div class="grow"><span>${id === 'cuv' ? zh() ? '和合本' : 'Chinese Bible (和合本)' : full}</span></div>${
+    offline.saved.has(id) ? `<p class="ready">${icon('check')} ${t('Ready')}</p>`
+    : `<button type="button" class="btn small" data-action="offline" data-value="${id}" aria-label="${t('Download the {name}', { name: short })}" ${offline.busy ? 'disabled' : ''}>${offline.busy === id ? t('Downloading… {n}%', { n: offline.percent }) : t('Download')}</button>`}</div>`).join('');
+  const drawOffline = () => { const el = $('#offline'); if (el) el.innerHTML = offlineRows(); };
   async function checkOffline() {
-    if (offline.status === 'busy') return;
-    const version = state.trans;
-    const saved = await B.isSaved(version).catch(() => false);
-    if (offline.status === 'busy' || state.trans !== version) return;
-    Object.assign(offline, { version, status: saved ? 'saved' : '' });
+    for (const [id] of VERSIONS) if (await B.isSaved(id).catch(() => false)) offline.saved.add(id); else offline.saved.delete(id);
     drawOffline();
   }
 
@@ -809,8 +802,8 @@
         <div class="setting"><span>${t('Bible version')}</span>${versionSeg()}</div>
         <div class="setting"><span>${t('Appearance')}</span>${seg('theme', state.theme, [['auto', t('Auto')], ['light', t('Light')], ['dark', t('Dark')]])}</div>
         <div class="setting"><span>${t('Text size')}</span>${seg('size', state.size, [['s', t('Small')], ['m', t('Medium')], ['l', t('Large')]])}</div>
-        ${'caches' in window ? `<div class="setting"><span>${t('Read offline')}</span><div id="offline">${offlineButton()}</div></div>` : ''}
       </section>
+      ${'caches' in window ? `<h2>${t('Read offline')}</h2><section class="card"><p class="sub offline-note">${t('Download a Bible once, then read it anywhere without internet.')}</p><div id="offline">${offlineRows()}</div></section>` : ''}
       ${iphone ? `<h2>${t('Add to your Home Screen')}</h2><section class="card"><p class="sub">${t('In Safari, tap Share, then Add to Home Screen. Cedar opens full screen like an app.')}</p></section>` : ''}
       <h2>${t('Help us improve')}</h2>
       <section class="card stack"><p class="sub">${t('Have ideas to make the app better? Share your feedback and contact us at')} <a href="mailto:${LABS.email}?subject=Cedar%20feedback">${LABS.email}</a></p><a class="btn wide" href="mailto:${LABS.email}?subject=Cedar%20feedback">${t('Share feedback')}</a></section>
@@ -828,11 +821,10 @@
         <div class="more stack">
           <p class="sub">${t('Bible text: Berean Standard Bible, King James Version and Chinese Union Version, all public domain.')}</p>
           <p class="sub">${t('Related verses:')} <a target="_blank" rel="noopener" href="https://www.openbible.info/labs/cross-references/">OpenBible.info</a> (CC BY)</p>
-          <p class="sub">${t('Cedar is free. If it helps you, you can support vLin Labs.')}</p>
-          <a class="btn wide" href="${SUPPORT.venmo}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/></svg> ${t('Support on Venmo')}</a>
-          <p class="sub" style="text-align:center">${t('or')} <a href="${SUPPORT.github}" target="_blank" rel="noopener">GitHub Sponsors</a></p>
         </div>
       </details>
+      <section class="card support"><h2>${t('Support Cedar')}</h2><p>${t('Cedar is free to use. If it has helped you, a gift of any size helps us keep making it better.')}</p>
+        <a class="btn primary" href="${SUPPORT.venmo}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/></svg> ${t('Support on Venmo')}</a><a class="btn" href="${SUPPORT.github}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg> GitHub Sponsors</a></section>
       <p class="foot"><img class="logo" src="icons/icon.svg" alt="" width="26" height="26" />${t('Cedar by vLin Labs, © 2026')}</p>`;
   }
 
@@ -1055,16 +1047,16 @@
     // The link itself moves the page. If it points where we already are, move there by hand.
     jump: (_, el) => { const h = el.getAttribute('href'); sheet.close(); if (h === location.hash) navigate(); },
     closeSheet: () => sheet.close(),
-    offline: async () => {
-      const version = state.trans;
-      Object.assign(offline, { version, status: 'busy', percent: 0 });
+    offline: async id => {
+      if (offline.busy) return;
+      Object.assign(offline, { busy: id, percent: 0 });
       drawOffline();
       try {
-        await B.save(version, n => { if (n !== offline.percent) { offline.percent = n; drawOffline(); } });
-        offline.status = 'saved';
-      } catch (_) { offline.status = ''; toast(t('Download stopped. Please try again.')); }
+        await B.save(id, n => { if (n !== offline.percent) { offline.percent = n; drawOffline(); } });
+        offline.saved.add(id);
+      } catch (_) { toast(t('Download stopped. Please try again.')); }
+      offline.busy = '';
       drawOffline();
-      if (state.trans !== version) checkOffline();
     },
 
     // Account
