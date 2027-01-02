@@ -21,6 +21,7 @@
   const $ = (sel, el = document) => el.querySelector(sel);
   const app = $('#app');
   const dock = $('#dock');
+  const rail = $('#rail');
   const sheet = $('#sheet');
   const esc = v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
@@ -230,6 +231,7 @@
     document.documentElement.lang = zh() ? 'zh-Hant' : 'en';
     document.title = t('Cedar — Easy Bible Stories');
     dock.setAttribute('aria-label', t('Main'));
+    rail.setAttribute('aria-label', t('Main'));
   }
   const local = s => Speech.local(s, zh());
   const refName = ref => B.label(ref, state.lang);
@@ -406,6 +408,7 @@
         <div><h1 id="hello">${t(greeting())}</h1><p class="sub">${t('One story at a time.')}</p></div>
         <div class="brand"><img class="logo" src="icons/icon.svg" alt="" width="46" height="46" />Cedar</div>
       </header>
+      <div class="cols"><div>
       <a class="hero" href="#/${next ? 'story/' + next.id : 'stories'}">
         <small>${next ? t('START HERE · {n} OF {total}', { n: done + 1, total: PATH.length }) : t('PATH COMPLETE')}</small>
         <strong>${next ? esc(next.title) : t('You finished the big picture')}</strong>
@@ -417,6 +420,7 @@
         <p class="verse" ${verseLang()}>${esc(verseText(daily.anchor))}</p>
         ${refLink(daily.anchor)}
       </section>
+      </div><div>
       <h2>${t('Read the Bible')}</h2>
       <a class="row" href="#/bible">
         <span class="badge">${icon('book')}</span>
@@ -428,7 +432,7 @@
       <div class="stack" style="margin-top:14px">
         <button type="button" class="btn wide" data-action="shuffle">${icon('shuffle')} ${t('Surprise me')}</button>
         <a class="btn wide" href="#/basics">${icon('help')} ${t('New to the Bible?')}</a>
-      </div>`;
+      </div></div></div>`;
   }
 
   const FILTERS = [['all', 'All'], ['OT', 'Old Testament'], ['NT', 'New Testament'], ['path', 'Start Here'], ['unread', 'Unread'], ['saved', 'Saved']];
@@ -456,7 +460,7 @@
       <header class="head"><div><h1>${t('Stories')}</h1><p class="sub">${t('{n} stories, in Bible order', { n: STORIES.length })}</p></div></header>
       <div class="search">${icon('search')}<input id="search" type="search" placeholder="${t('Name, book or topic')}" aria-label="${t('Search stories')}" value="${esc(state.query)}" /></div>
       <div class="chips">${FILTERS.map(([v, l]) => `<button type="button" class="chip" data-action="filter" data-value="${v}" aria-pressed="${v === state.filter}">${t(l)}</button>`).join('')}</div>
-      <div id="list"${state.filter === 'path' ? ' style="margin-top:12px"' : ''}>${storyList()}</div>`;
+      <div id="list" class="rows"${state.filter === 'path' ? ' style="margin-top:12px"' : ''}>${storyList()}</div>`;
   }
 
   function story(raw) {
@@ -904,17 +908,17 @@
       const key = B.toKey(m.b, m.c, m.vs);
       return `<a class="row marked ${m.color}" href="${bibleHash(m.b, m.c, m.vs)}"><span class="grow"><b>${esc(B.keyLabel(key, state.lang))}</b><span class="sub three" data-fill="${key}" ${verseLang()}></span></span></a>`;
     }).join('');
-    if (marks.length) queueMicrotask(() => fill(app, new Set(marks.map(m => m.b))));
+    if (marks.length) queueMicrotask(() => fill(document, new Set(marks.map(m => m.b))));
     return `
       <header class="head">
         <div><h1>${t('Notes')}</h1><p class="sub">${t('Your private journal')}</p></div>
         <button type="button" class="round" data-action="newNote" aria-label="${t('New note')}">${icon('plus')}</button>
       </header>
       <div style="margin-bottom:14px">${seg('notesTab', tab, [['notes', t('Notes')], ['marks', t('Highlights')]])}</div>
-      ${tab === 'marks'
+      <div class="rows">${tab === 'marks'
         ? markRows || `<div class="empty">${icon('book')}<p>${t('Tap a verse in the Bible and pick a color.')}</p></div><a class="btn primary wide" href="#/bible">${t('Open the Bible')}</a>`
         : noteRows || `<div class="empty">${icon('note')}<p>${t('Write a prayer, a question or something you learned.')}</p></div>
-          <button type="button" class="btn primary wide" data-action="newNote">${icon('plus')} ${t('New note')}</button>`}`;
+          <button type="button" class="btn primary wide" data-action="newNote">${icon('plus')} ${t('New note')}</button>`}</div>`;
   }
 
   function noteEditor(id) {
@@ -948,6 +952,7 @@
     const iphone = /iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone;
     return `
       <header class="head"><div><h1>${t('Me')}</h1><p class="sub">${t('Progress and settings')}</p></div></header>
+      <div class="cols"><div>
       <div class="stats">
         <div><b>${state.read.length}</b><span>${t('Read')}</span></div>
         <div><b>${state.saved.length}</b><span>${t('Saved')}</span></div>
@@ -963,6 +968,7 @@
       </section>
       ${'caches' in window ? `<h2>${t('Read offline')}</h2><section class="card"><p class="sub offline-note">${t('Download a Bible once, then read it anywhere without internet.')}</p><div id="offline">${offlineRows()}</div></section>` : ''}
       ${iphone ? `<h2>${t('Add to your Home Screen')}</h2><section class="card"><p class="sub">${t('In Safari, tap Share, then Add to Home Screen. Cedar opens full screen like an app.')}</p></section>` : ''}
+      </div><div>
       <h2>${t('Help us improve')}</h2>
       <section class="card stack"><p class="sub">${t('Have ideas to make the app better? Share your feedback and contact us at')} <a href="mailto:${LABS.email}?subject=Cedar%20feedback">${LABS.email}</a></p><a class="btn wide" href="mailto:${LABS.email}?subject=Cedar%20feedback">${t('Share feedback')}</a></section>
       <h2>${t('More from vLin Labs')}</h2>
@@ -984,6 +990,7 @@
       </details>
       <section class="card support"><h2>${t('Support Cedar')}</h2><p>${t('Cedar is free to use. If it has helped you, a gift of any size helps us keep making it better.')}</p>
         <a class="btn primary" href="${SUPPORT.venmo}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/></svg> ${t('Support on Venmo')}</a><a class="btn" href="${SUPPORT.github}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg> GitHub Sponsors</a></section>
+      </div></div>
       <p class="foot"><img class="logo" src="icons/icon.svg" alt="" width="26" height="26" />${t('Cedar by vLin Labs, © 2026')}</p>`;
   }
 
@@ -1028,6 +1035,31 @@
     return { name: 'today' };
   }
 
+  function tabLinks() {
+    const current = { note: 'notes', basics: 'today', signin: 'me', story: 'stories' }[route.name] || route.name;
+    return TABS.map(([id, label, i]) => `<a href="${id === 'bible' && current === id ? esc(location.hash) : '#/' + id}"${id === current ? ' aria-current="page"' : ''}>${icon(i)}<span>${t(label)}</span></a>`).join('');
+  }
+
+  // On a wide screen, the list stays open beside what was picked from it.
+  const pane = $('#pane'), roomy = matchMedia('(min-width: 1200px) and (min-height: 501px)');
+  let paneHtml = '', paneAt = '';
+  function drawPane() {
+    const html = roomy.matches && { story: stories, note: notes }[route.name]?.() || '';
+    document.body.classList.toggle('split', Boolean(html));
+    if (html !== paneHtml) { const y = pane.scrollTop; pane.innerHTML = paneHtml = html; pane.scrollTop = y; }
+    markPane();
+  }
+  function markPane() {
+    pane.querySelectorAll('.row').forEach(a => a.hash === location.hash ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+    if (paneAt === location.hash) return;
+    paneAt = location.hash;
+    const row = $('.row[aria-current]', pane);
+    if (!row) return;
+    const r = row.getBoundingClientRect();
+    if (r.top < 20 || r.bottom > innerHeight - 20) pane.scrollTop += r.top - innerHeight / 3;
+  }
+  roomy.addEventListener('change', () => drawPane());
+
   function renderDock() {
     const choosing = route.name === 'bible' && picked.size > 0;
     dock.classList.toggle('choosing', choosing);
@@ -1040,10 +1072,9 @@
         <button type="button" data-action="save" aria-label="${t('Save story')}" aria-pressed="${saved}">${icon('save')}</button>
         <button type="button" class="main" data-action="read" aria-pressed="${done}">${icon('check')} ${t(done ? 'Read' : 'Mark as read')}</button>
         <button type="button" data-action="share" aria-label="${t('Share verse')}">${icon('share')}</button>`;
-    } else {
-      const current = { note: 'notes', basics: 'today', signin: 'me' }[route.name] || route.name;
-      dock.innerHTML = TABS.map(([id, label, i]) => `<a href="${id === 'bible' && current === id ? esc(location.hash) : '#/' + id}"${id === current ? ' aria-current="page"' : ''}>${icon(i)}<span>${t(label)}</span></a>`).join('');
-    }
+    } else dock.innerHTML = tabLinks();
+    dock.classList.toggle('tabs', Boolean($('a', dock)));
+    rail.innerHTML = `<div class="who"><img class="logo" src="icons/icon.svg" alt="" width="40" height="40" />Cedar</div>${tabLinks()}`;
   }
 
   function render(keepScroll = true) {
@@ -1052,7 +1083,9 @@
     const screens = { today, stories, bible, notes, me, basics, signin, story: () => story(byId.get(route.arg)), note: () => noteEditor(route.arg) };
     app.innerHTML = screens[route.name]();
     if (open && $('details', app)) $('details', app).open = true;
+    app.classList.toggle('read', ['story', 'bible', 'note', 'basics', 'signin'].includes(route.name));
     renderDock();
+    drawPane();
     if (keepScroll) window.scrollTo(0, y);
     if (voice.on && voice.where === place()) { const el = partRow(voice.at); el?.classList.add('saying'); }
   }
@@ -1180,8 +1213,8 @@
     theme: v => { state.theme = v; write('Cedar_theme', v); applyLook(); render(); },
     size: v => { state.size = v; write('Cedar_size', v); applyLook(); render(); },
     notesTab: v => { state.notesTab = v; render(); },
-    save: () => { state.saved = toggle(state.saved, route.arg); persist(); renderDock(); toast(t(state.saved.includes(route.arg) ? 'Saved' : 'Removed')); },
-    read: () => { state.read = toggle(state.read, route.arg); persist(); renderDock(); toast(t(state.read.includes(route.arg) ? 'Nice work!' : 'Marked unread')); },
+    save: () => { state.saved = toggle(state.saved, route.arg); persist(); renderDock(); drawPane(); toast(t(state.saved.includes(route.arg) ? 'Saved' : 'Removed')); },
+    read: () => { state.read = toggle(state.read, route.arg); persist(); renderDock(); drawPane(); toast(t(state.read.includes(route.arg) ? 'Nice work!' : 'Marked unread')); },
     share: () => { const s = byId.get(route.arg); return send(quote(verseText(s.anchor), refName(s.anchor)), location.href, local(s).title); },
 
     // Bible
@@ -1275,7 +1308,7 @@
     const verse = e.target.closest('.v[data-v]');
     if (verse && !String(getSelection())) { selectVerse(verse); return; }
     // Tapping the tab you are already on scrolls to the top.
-    const tab = e.target.closest('.dock a[aria-current]');
+    const tab = e.target.closest('.dock a[aria-current], .rail a[aria-current]');
     if (tab && tab.hash === location.hash) window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 
@@ -1290,6 +1323,7 @@
     if (el.id === 'search') {
       state.query = el.value;
       $('#list').innerHTML = storyList();
+      if ($('#list', pane)) markPane();
     } else if (el.id === 'finder') {
       $('.seg', sheet).hidden = Boolean(el.value.trim());
       $('#books').innerHTML = bookList(el.value);
