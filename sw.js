@@ -1,9 +1,9 @@
 // Raise V here and every ?v= in index.html together when any file changes.
-const V = 17;
+const V = 18;
 const CACHE = `cedar-v${V}`;
 const BIBLE = 'cedar-bible-1'; // Same name in js/bible.js. Kept between app updates.
 const ASSETS = ['./', `manifest.webmanifest?v=${V}`, 'icons/icon.svg', `icons/home-180.png?v=${V}`,
-  ...['css/app.css', 'js/config.js', 'js/i18n.js', 'js/bible.js', 'js/book.js', 'js/verses.js', 'js/stories.js', 'js/speech.js', 'js/voice.js', 'js/stories-zh.js', 'js/firebase-config.js', 'js/auth.js', 'js/app.js'].map(f => `${f}?v=${V}`)];
+  ...['css/app.css', 'js/config.js', 'js/i18n.js', 'js/bible.js', 'js/book.js', 'js/verses.js', 'js/stories.js', 'js/speech.js', 'js/voice.js', 'js/stories-zh.js', 'js/firebase-config.js', 'js/auth.js', 'js/notify.js', 'js/app.js'].map(f => `${f}?v=${V}`)];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
@@ -41,4 +41,21 @@ self.addEventListener('fetch', e => {
   if (url.href.startsWith(registration.scope + 'audio/')) return; // Safari asks for sound in pieces, which only the server can answer.
   if (e.request.mode === 'navigate') e.respondWith(page(e.request));
   else e.respondWith(cacheFirst(url.href.startsWith(registration.scope + 'data/') ? BIBLE : CACHE, e.request));
+});
+
+// Notifications, sent from the Brief repo (notify/). Tapping one opens the app at the right place.
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data.json(); } catch (_) {}
+  e.waitUntil(registration.showNotification(d.title || 'Cedar', { body: d.body || '', tag: d.tag || undefined, renotify: Boolean(d.tag), icon: new URL('icons/home-192.png', registration.scope).href, data: { go: d.go } }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const go = String(e.notification.data?.go || ''), hash = go[0] === '#' ? go : '';
+  e.waitUntil((async () => {
+    const open = (await clients.matchAll({ type: 'window', includeUncontrolled: true })).find(c => c.url.startsWith(registration.scope));
+    if (!open) return clients.openWindow(registration.scope + hash);
+    await open.focus();
+    if (hash) open.postMessage({ vlinGo: hash });
+  })());
 });

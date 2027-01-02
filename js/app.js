@@ -966,6 +966,7 @@
         <div class="setting"><span>${t('Appearance')}</span>${seg('theme', state.theme, [['auto', t('Auto')], ['light', t('Light')], ['dark', t('Dark')]])}</div>
         <div class="setting"><span>${t('Text size')}</span>${seg('size', state.size, [['s', t('Small')], ['m', t('Medium')], ['l', t('Large')]])}</div>
       </section>
+      <div id="notify">${VNotify.html()}</div>
       ${'caches' in window ? `<h2>${t('Read offline')}</h2><section class="card"><p class="sub offline-note">${t('Download a Bible once, then read it anywhere without internet.')}</p><div id="offline">${offlineRows()}</div></section>` : ''}
       ${iphone ? `<h2>${t('Add to your Home Screen')}</h2><section class="card"><p class="sub">${t('In Safari, tap Share, then Add to Home Screen. Cedar opens full screen like an app.')}</p></section>` : ''}
       </div><div>
@@ -1355,6 +1356,7 @@
   // Fires once Firebase knows who is signed in, and again on every sign-in or sign-out.
   window.addEventListener('cedar-auth', () => {
     if (auth.status === 'ready') {
+      VNotify.user(auth.user && { uid: auth.user.uid, token: auth.token });
       signedIn = Boolean(auth.user);
       if (signedIn) write('Cedar_signed', '1'); else { forget('Cedar_signed'); clearTimeout(sync.timer); sync.status = ''; }
       if (signedIn) { switchOwner(auth.user.uid); syncNow(); }
