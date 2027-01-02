@@ -977,7 +977,7 @@
       <a class="row" target="_blank" rel="noopener" href="${LABS.url}">${appIcon(LABS)}<span class="grow"><b>vLin Labs</b><span class="sub">${t('See all our apps')}</span></span>${icon('out')}</a>
       <h2>${t('Your data')}</h2>
       <section class="card stack">
-        <p class="sub">${signedIn ? VLock.isOpen ? zh() ? '你的進度、重點和筆記會先在這部裝置上鎖，再存到你的帳號，只有你能看到。' : 'Your progress, highlights and notes are locked on this device before they’re saved to your account, so only you can read them.' : zh() ? '你的進度、重點和筆記都在這部裝置上。' : 'Your progress, highlights and notes are on this device.' : t(auth.enabled ? 'Your progress, highlights and notes stay on this device. Sign in to keep them in your account, or back them up so you don’t lose them.' : 'Your progress, highlights and notes stay on this device. Back them up so you don’t lose them.')}</p>
+        <p class="sub">${signedIn ? VLock.isOpen ? zh() ? '你的進度、重點和筆記會先在這部裝置上加密，再存到你的帳號。在任何裝置登入都能看到。' : 'Your progress, highlights and notes are encrypted on this device, then saved to your account. They follow you to any device where you sign in.' : zh() ? '你的進度、重點和筆記都在這部裝置上。' : 'Your progress, highlights and notes are on this device.' : t(auth.enabled ? 'Your progress, highlights and notes stay on this device. Sign in to keep them in your account, or back them up so you don’t lose them.' : 'Your progress, highlights and notes stay on this device. Back them up so you don’t lose them.')}</p>
         <button type="button" class="btn wide" data-action="export">${t('Save a backup')}</button>
         ${VLock.privacyHtml()}
         <label class="btn wide">${t('Restore a backup')}<input id="import" type="file" accept="application/json,.json" hidden /></label>
