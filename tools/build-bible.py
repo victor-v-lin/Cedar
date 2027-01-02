@@ -18,8 +18,6 @@ load = lambda name: json.load(open(f'{src}/formats/json/{name}.json', encoding='
 # English psalm headings are run into verse 1. These openings mark a heading sentence.
 HEAD = re.compile(r"(For the choirmaster|A Psalm|Psalm of|Of David|Of Solomon|Of Asaph|Of the sons|A Maskil|A Miktam|A Shiggaion|A [Pp]rayer( of| by|\.)|A [Ss]ong|A praise|A love song|A Prayer|According to|With stringed|To the tune|To bring rem|For Jeduthun|For instruction|When (he|Nathan|the Ziph|Saul|the Phil)|After Doeg)")
 
-HEAD_KJV = re.compile(r"(To the chief|A Psalm|A Song|A Prayer|David.s|Michtam|Maschil|Shiggaion|Altaschith|An Prayer|A Michtam)")
-
 # Slips in the source file, checked against a second edition.
 FIX_ZH = {(26, 3, 24): ('說：「我捆', '說：「我們捆'), (29, 6, 2): ('看那些比', '看那些國比'),
           (38, 2, 3): ('糞抹你們', '糞抹在你們'), (42, 4, 24): ('或無個字', '或無「個」字'), (39, 4, 21): ('二人，西庇太', '二人，就是西庇太')}
@@ -52,7 +50,7 @@ def clean_zh(b, c, v, text):
 
 
 counts = []
-for folder, name in (('bsb', 'BSB'), ('kjv', 'KJV'), ('cuv', 'ChiUn')):
+for folder, name in (('bsb', 'BSB'), ('cuv', 'ChiUn')):
     for b, book in enumerate(load(name)):
         chapters = []
         for ch in book['chapters']:
@@ -63,7 +61,7 @@ for folder, name in (('bsb', 'BSB'), ('kjv', 'KJV'), ('cuv', 'ChiUn')):
                 if folder == 'cuv':
                     t = clean_zh(b, c, v['verse'], t)
                 elif b == 18 and v['verse'] == 1:
-                    t = split_heading(t, HEAD if folder == 'bsb' else HEAD_KJV)
+                    t = split_heading(t, HEAD)
                 verses.append(t)
             chapters.append(verses)
         if folder == 'cuv' and b == 42:  # John 7:53 sits at the start of 8:1 in the source.
@@ -74,7 +72,7 @@ for folder, name in (('bsb', 'BSB'), ('kjv', 'KJV'), ('cuv', 'ChiUn')):
         dump(f'{out}/data/{folder}/{b + 1}.json', chapters)
 print('Verse counts per chapter, for BOOKS in js/bible.js:', json.dumps(counts))
 
-names = [b['name'] for b in load('KJV')]
+names = [b['name'] for b in load('BSB')]
 alias = {n.replace('III ', '3 ').replace('II ', '2 ').replace('I ', '1 ').replace(' of John', ''): i for i, n in enumerate(names)}
 alias['Song of Solomon'] = names.index('Song of Solomon')
 best = collections.defaultdict(dict)

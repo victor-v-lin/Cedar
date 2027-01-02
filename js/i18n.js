@@ -19,11 +19,14 @@
     'Read the whole passage': '閱讀整段經文', 'Read {ref}': '閱讀{ref}', 'Also on Bible Gateway:': '也可在 Bible Gateway 閱讀：', 'Next': '下一個', 'Save story': '收藏故事', 'Mark as read': '標示為已讀', 'Share verse': '分享經文', 'Nice work!': '做得好！', 'Marked unread': '已標示為未讀',
     'Pray about it in Altar': '在 Altar 為此禱告', 'Talk about it in Deeper': '在 Deeper 聊聊這個話題',
     'Verse copied': '已複製經文', 'Could not share': '無法分享',
+    // Reading aloud
+    'Listen': '聆聽', 'Listen to this chapter': '聆聽這一章', 'Play': '播放', 'Pause': '暫停', 'Continue': '繼續', 'Stop': '停止', 'Position': '播放位置', 'Reading speed': '朗讀速度',
+    'Connect to the internet to listen': '請連上網路再聆聽', 'Reading aloud isn’t available on this device': '這部裝置無法朗讀', 'The reading voice is computer-made, with Kokoro.': '朗讀是由電腦（Kokoro）合成的聲音。',
     // Eras
     'Creation': '創造', 'Early World': '太初世界', 'Abraham’s Family': '亞伯拉罕家族', 'Exodus': '出埃及', 'Wilderness': '曠野', 'Conquest': '進入迦南', 'Judges': '士師時代', 'Kingdom': '王國時代', 'Prophets': '先知', 'Exile': '被擄與歸回',
     'Birth': '降生', 'Ministry': '事工', 'Miracles': '神蹟', 'Teaching': '教導', 'Parables': '比喻', 'Passion': '受難', 'Resurrection': '復活', 'Early Church': '初代教會', 'Hope': '盼望',
     // Bible
-    'Berean Standard Bible': 'Berean Standard Bible（英文）', 'King James Version': 'King James Version（英文）', 'Chinese Union Version, Traditional': '和合本（繁體）',
+    'Berean Standard Bible': 'Berean Standard Bible（英文）', 'Chinese Union Version, Traditional': '和合本（繁體）',
     'Choose a book, chapter and verse': '選擇書卷、章、節', 'Choose a Bible version': '選擇聖經譯本', 'Bible version': '聖經譯本', 'Book': '書卷', 'Chapter': '章', 'Verse': '節', 'Whole chapter': '整章',
     'Try John 3:16': '例如：約翰福音 3:16', 'Find a book or verse': '尋找書卷或經文', 'Go to {ref}': '前往{ref}', 'No book found.': '找不到書卷。',
     'Tap a verse to highlight it, write a note or see related verses.': '點一節經文，即可畫重點、寫筆記或查看相關經文。', 'Not in this translation. Some later manuscripts add it.': '此譯本沒有這一節，部分較晚的抄本才有。',
@@ -47,7 +50,7 @@
     'Read offline': '離線閱讀', 'Download': '下載', 'Ready': '可離線閱讀', 'Download a Bible once, then read it anywhere without internet.': '下載一次，之後沒有網路也能讀聖經。', 'Download the {name}': '下載{name}', 'Downloading… {n}%': '下載中… {n}%', 'Download stopped. Please try again.': '下載中斷，請再試一次。',
     'More from vLin Labs': '更多 vLin Labs 作品', 'See all our apps': '看看我們所有的應用程式', 'Help us improve': '幫助我們做得更好', 'Have ideas to make the app better? Share your feedback and contact us at': '有讓這個應用程式更好的想法嗎？歡迎分享你的意見，聯絡我們：', 'Share feedback': '分享意見',
     'About Cedar': '關於 Cedar', 'Support Cedar': '支持 Cedar', 'Cedar is free to use. If it has helped you, a gift of any size helps us keep making it better.': 'Cedar 免費使用。如果對你有幫助，歡迎奉上任何金額，幫助我們把它做得更好。', 'Support on Venmo': '透過 Venmo 支持',
-    'Bible text: Berean Standard Bible, King James Version and Chinese Union Version, all public domain.': '聖經經文：Berean Standard Bible、King James Version 與和合本，皆屬公有領域。', 'Related verses:': '相關經文：', 'Cedar by vLin Labs, © 2026': 'Cedar，vLin Labs 製作，© 2026',
+    'Bible text: Berean Standard Bible and Chinese Union Version, both public domain.': '聖經經文：Berean Standard Bible 與和合本，皆屬公有領域。', 'Related verses:': '相關經文：', 'Cedar by vLin Labs, © 2026': 'Cedar，vLin Labs 製作，© 2026',
     'Add to your Home Screen': '加入主畫面', 'In Safari, tap Share, then Add to Home Screen. Cedar opens full screen like an app.': '在 Safari 點「分享」，再點「加入主畫面」。Cedar 就會像應用程式一樣全螢幕開啟。',
     // Account
     'Account': '帳號', 'Checking your account…': '正在確認帳號…', 'Connect to the internet to sign in.': '請連上網路再登入。', 'Sign in or create account': '登入或建立帳號', 'Sign out': '登出', 'Signed out. A copy stays on this device.': '已登出，這部裝置上仍保留一份。', 'You’re signed in': '已登入',

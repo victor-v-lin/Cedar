@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const { STORIES, VERSES, CedarBible: B, CedarText: T, CedarBook: Book } = window;
+  const { STORIES, VERSES, CedarBible: B, CedarText: T, CedarBook: Book, CedarSpeech: Speech } = window;
   const t = T.t;
   const { LABS, SUPPORT, appIcon, greeting } = window.VLIN;
   const byId = new Map(STORIES.map(s => [s.id, s]));
@@ -45,11 +45,11 @@
     .filter(([k, m]) => B.fromKey(k)?.vs.length === 1 && Array.isArray(m) && COLORS.some(c => c[0] === m[0])).map(([k, m]) => [k, [m[0], Number(m[1]) || 0]]));
   const cleanPlace = v => { const [b, c] = String(v).split('.').map(Number); return B.BOOKS[b - 1]?.counts[c - 1] ? { b, c } : null; };
 
-  const VERSIONS = [['bsb', 'BSB', 'Berean Standard Bible'], ['kjv', 'KJV', 'King James Version'], ['cuv', '和合本', 'Chinese Union Version, Traditional']];
+  const VERSIONS = [['bsb', 'BSB', 'Berean Standard Bible'], ['cuv', '和合本', 'Chinese Union Version, Traditional']];
   const lang = pick(read('Cedar_lang', ''), ['en', 'zh'], /^zh/i.test(navigator.language || '') ? 'zh' : 'en');
   const state = {
     lang,
-    trans: pick(read('Cedar_trans', ''), VERSIONS.map(v => v[0]), lang === 'zh' ? 'cuv' : 'bsb'),
+    trans: pick(read('Cedar_trans', '').replace('kjv', 'bsb'), VERSIONS.map(v => v[0]), lang === 'zh' ? 'cuv' : 'bsb'),
     theme: pick(read('Cedar_theme', ''), ['light', 'dark'], 'auto'),
     size: pick(read('Cedar_size', ''), ['s', 'm', 'l'], 'm'),
     place: cleanPlace(read('Cedar_place', '')),
@@ -231,16 +231,7 @@
     document.title = t('Cedar — Easy Bible Stories');
     dock.setAttribute('aria-label', t('Main'));
   }
-  const inChinese = new Map();
-  function local(s) {
-    const z = zh() && window.STORIES_ZH?.[s.id];
-    if (!z) return s;
-    if (!inChinese.has(s.id)) {
-      const [title, who, what, when, why, a, b, c, d, e, f, takeaway, fits, q] = z;
-      inChinese.set(s.id, { ...s, title, who, what, when, why, arc: [[a, b], [c, d], [e, f]], takeaway, fits, q });
-    }
-    return inChinese.get(s.id);
-  }
+  const local = s => Speech.local(s, zh());
   const refName = ref => B.label(ref, state.lang);
 
   /* ---------- icons ---------- */
@@ -260,6 +251,8 @@
     next: '<path d="M9 5l7 7-7 7"/>',
     save: '<path d="M18 21l-6-4.500L6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/>',
     check: '<path d="M20 6L9 17l-5-5"/>',
+    play: '<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>',
+    pause: '<path d="M9 6v12M15 6v12" stroke-width="3.2"/>',
     share: '<path d="M12 15V3M8 7l4-4 4 4"/><path d="M5 11v9h14v-9"/>',
     shuffle: '<path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>',
     search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
@@ -313,11 +306,11 @@
   };
 
   const version = () => VERSIONS.find(v => v[0] === state.trans);
-  const verseText = ref => (VERSES[ref] || ['', '', ''])[VERSIONS.indexOf(version())].replace(B.NOTE, '');
+  const verseText = ref => (VERSES[ref] || ['', ''])[VERSIONS.indexOf(version())].replace(B.NOTE, '');
   const verseLang = () => state.trans === 'cuv' ? 'lang="zh-Hant"' : 'lang="en"';
   const seg = (action, value, options) => `<span class="seg" role="group">${options.map(([v, label]) =>
     `<button type="button" data-action="${action}" data-value="${v}" aria-pressed="${v === value}">${label}</button>`).join('')}</span>`;
-  const versionSeg = () => seg('trans', state.trans, zh() ? [VERSIONS[2], VERSIONS[0], VERSIONS[1]] : VERSIONS);
+  const versionSeg = () => seg('trans', state.trans, zh() ? [VERSIONS[1], VERSIONS[0]] : VERSIONS);
   const savedHint = () => t(signedIn ? 'Saves automatically to your account.' : 'Saves automatically, only on this device.');
   const backButton = () => `<button type="button" class="round" data-action="back" aria-label="${t('Back')}">${icon('back')}</button>`;
 
@@ -480,20 +473,21 @@
       <span class="pill">${t(s.t === 'OT' ? 'Old Testament' : 'New Testament')}</span><span class="pill">${esc(t(s.era))}</span>
       <h1>${esc(s.title)}</h1>
       <p class="sub">${esc(refName(s.ref))}</p>
-      <p class="lead">${esc(s.what)}</p>
+      <p class="lead" data-say="0">${esc(s.what)}</p>
+      <button type="button" class="btn listen" data-action="listen">${listenLabel()}</button>
 
       <h2>${t('Key verse')}</h2>
       <section class="card">
         <div class="verse-head">${versionSeg()}</div>
-        <p class="verse" ${verseLang()}>${esc(verseText(s.anchor))}</p>
+        <p class="verse" data-say="1" ${verseLang()}>${esc(verseText(s.anchor))}</p>
         ${refLink(s.anchor)}
       </section>
 
       <h2>${t('The story')}</h2>
-      <section class="card"><ol class="beats">${s.arc.map(([h, d]) => `<li><b>${esc(h)}</b>${esc(d)}</li>`).join('')}</ol></section>
+      <section class="card"><ol class="beats">${s.arc.map(([h, d], i) => `<li data-say="${i + 2}"><b>${esc(h)}</b>${esc(d)}</li>`).join('')}</ol></section>
 
       <h2>${t('For you')}</h2>
-      <section class="card takeaway">
+      <section class="card takeaway" data-say="5">
         <p class="label">${t('Takeaway')}</p><p>${esc(s.takeaway)}</p>
         <p>${esc(s.q)}</p>
       </section>
@@ -545,8 +539,9 @@
     const title = B.format([{ b, c, v: 0, c2: c }], state.lang);
     const bar = `
       <div class="readbar">
-        <button type="button" class="btn" data-action="openPicker" aria-label="${esc(title)}. ${t('Choose a book, chapter and verse')}">${esc(title)} ${icon('chev')}</button>
-        <button type="button" class="btn" data-action="openVersions" aria-label="${version()[1]}. ${t('Choose a Bible version')}">${version()[1]} ${icon('chev')}</button>
+        <button type="button" class="btn" data-action="openPicker" aria-label="${esc(title)}. ${t('Choose a book, chapter and verse')}"><span class="clip">${esc(title)}</span> ${icon('chev')}</button>
+        <span class="right"><button type="button" class="btn ear" data-action="listen" aria-label="${t('Listen to this chapter')}">${listenLabel()}</button>
+        <button type="button" class="btn" data-action="openVersions" aria-label="${version()[1]}. ${t('Choose a Bible version')}">${version()[1]} ${icon('chev')}</button></span>
       </div>`;
     const book = B.ready(state.trans, b);
     if (!book) return bar + (failed ? `
@@ -589,10 +584,11 @@
     const still = () => route.name === 'bible' && route.b === b && route.c === c && state.trans === version;
     if (!B.ready(version, b)) {
       try { await B.load(version, b); failed = false; }
-      catch (_) { if (still()) { failed = true; render(false); } return; }
+      catch (_) { if (still()) { failed = true; render(false); voiceMoved(); } return; }
       if (!still()) return;
       render(false);
     }
+    voiceMoved();
     const target = flash.length && y === undefined ? rowOf(flash[0]) : null;
     if (target) {
       window.scrollTo(0, target.getBoundingClientRect().top + window.scrollY - 110);
@@ -627,7 +623,169 @@
       <div class="selhead"><b class="clip">${esc(B.keyLabel(key, state.lang))}</b>
         <span class="dots" role="group" aria-label="${t('Highlight')}">${COLORS.map(([v, l]) => `<button type="button" class="dot ${v}" data-action="mark" data-value="${v}" aria-label="${t(l)}" aria-pressed="${v === only}"></button>`).join('')}</span>
         <button type="button" class="x" data-action="unpick" aria-label="${t('Close')}">${icon('close')}</button></div>
-      <div class="selacts">${act('verseNote', 'note', 'Note')}${act('related', 'link', 'Related')}${act('copyVerse', 'copy', 'Copy')}${act('shareVerse', 'share', 'Share')}</div>`;
+      <div class="selacts">${act('listenHere', 'play', 'Listen')}${act('verseNote', 'note', 'Note')}${act('related', 'link', 'Related')}${act('copyVerse', 'copy', 'Copy')}${act('shareVerse', 'share', 'Share')}</div>`;
+  }
+
+  /* ---------- reading aloud ---------- */
+  // Stories and some Bible books have recordings in a natural voice (audio/, listed in js/voice.js).
+  // Everything else, or anything without internet, is read by the device's own voice.
+  const RECORDED = window.VOICE || {};
+  const PACES = ['1', '1.25', '1.5', '0.75'];
+  const voice = { on: false, paused: false, parts: [], at: -1, run: 0, clip: null, title: '', zh: false, where: '' };
+  const player = new Audio(); // One player for everything: phones let a player that was started by a tap go on by itself.
+  player.preload = 'none';
+  const canSpeak = 'speechSynthesis' in window;
+  const pace = () => +pick(read('Cedar_pace', ''), PACES, '1');
+  const place = () => location.hash.split('/').slice(0, 4).join('/');
+  const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  // The recording for these words, if there is one and it still matches them.
+  const clipFor = (name, parts) => { const r = RECORDED[name]; return r && r[0] === Speech.key(parts) ? { src: `audio/${name}.mp3?k=${r[0]}`, length: r[1], times: r[2] } : null; };
+  function script() {
+    if (route.name === 'story') {
+      const s = byId.get(route.arg), cn = zh() && !!window.STORIES_ZH, parts = Speech.story(s, cn);
+      return { parts, zh: cn, title: local(s).title, clip: clipFor(`${cn ? 'zh' : 'en'}/${s.id}`, parts) };
+    }
+    const book = route.name === 'bible' && B.ready(state.trans, route.b);
+    if (!book) return null;
+    const cn = state.trans === 'cuv', parts = Speech.chapter(route.b, route.c, book[route.c - 1], cn);
+    return { parts, zh: cn, title: B.format([{ b: route.b, c: route.c, v: 0, c2: route.c }], state.lang), clip: clipFor(`${state.trans}/${route.b}.${route.c}`, parts) };
+  }
+
+  function listen(from = 0) {
+    const s = script();
+    if (!s) return;
+    halt();
+    Object.assign(voice, s, { on: true, paused: false, at: -1, where: place() });
+    drawVoice();
+    if (voice.clip) playClip(from); else playDevice(from);
+    if ('mediaSession' in navigator) {
+      navigator.mediaSession.metadata = new MediaMetadata({ title: s.title, artist: 'Cedar', artwork: [{ src: new URL('icons/home-512.png', document.baseURI).href, sizes: '512x512', type: 'image/png' }] });
+      for (const [name, act] of [['play', resume], ['pause', pause], ['stop', hush]]) try { navigator.mediaSession.setActionHandler(name, act); } catch (_) {}
+    }
+  }
+  function halt() { voice.run++; player.onended = player.onerror = null; player.pause(); if (canSpeak) speechSynthesis.cancel(); }
+  function hush() {
+    if (!voice.on) return;
+    halt();
+    Object.assign(voice, { on: false, paused: false, at: -1 });
+    drawVoice();
+    follow();
+  }
+  function playClip(from) {
+    const run = voice.run, { src, times } = voice.clip;
+    const fallBack = () => { if (run !== voice.run) return; const at = Math.max(voice.at, from, 0); halt(); voice.clip = null; playDevice(at); drawVoice(); };
+    player.src = src;
+    player.defaultPlaybackRate = player.playbackRate = pace();
+    if (from) player.onloadedmetadata = () => { player.onloadedmetadata = null; if (run === voice.run) player.currentTime = times[from]; };
+    else player.onloadedmetadata = null;
+    player.onended = () => { if (run === voice.run) finished(); };
+    player.onerror = fallBack;
+    player.play().catch(e => { if (run !== voice.run) return; if (e.name === 'NotAllowedError') pause(); else if (e.name !== 'AbortError' && !player.error) fallBack(); });
+    setPart(from);
+  }
+  player.addEventListener('timeupdate', () => {
+    if (!voice.on || !voice.clip) return;
+    const now = player.currentTime + .05;
+    let i = 0;
+    while (i + 1 < voice.clip.times.length && voice.clip.times[i + 1] <= now) i++;
+    if (player.readyState && !player.seeking && !player.onloadedmetadata) setPart(i);
+    drawProgress();
+  });
+  // Headphones, a phone call or the lock screen can also stop and start it.
+  player.addEventListener('pause', () => { if (voice.on && voice.clip && !player.ended && !voice.paused) { voice.paused = true; drawVoice(); } });
+  player.addEventListener('play', () => { if (voice.on && voice.paused) { voice.paused = false; drawVoice(); } });
+
+  function deviceVoice() {
+    const tag = v => v.lang.replace('_', '-'), want = voice.zh ? 'zh-TW' : 'en-US';
+    const all = speechSynthesis.getVoices().filter(v => tag(v).toLowerCase().startsWith(voice.zh ? 'zh' : 'en'));
+    return all.find(v => /natural|premium|enhanced|samantha|google/i.test(v.name) && tag(v) === want) || all.find(v => tag(v) === want) || all[0];
+  }
+  function playDevice(i) {
+    const run = voice.run;
+    const fail = () => { hush(); toast(t(navigator.onLine === false ? 'Connect to the internet to listen' : 'Reading aloud isn’t available on this device')); };
+    if (!canSpeak || (voice.zh && speechSynthesis.getVoices().length && !deviceVoice())) return fail();
+    while (i < voice.parts.length && !voice.parts[i]) i++;
+    if (i >= voice.parts.length) return finished();
+    setPart(i);
+    // One sentence at a time, because some phones stop partway through long pieces.
+    const bits = voice.parts[i].match(/[^.!?。！？；]+[.!?。！？；”’」』]*/g) || [voice.parts[i]];
+    bits.forEach((text, n) => {
+      const u = voice.said = new SpeechSynthesisUtterance(text.trim()), best = deviceVoice();
+      u.lang = best?.lang || (voice.zh ? 'zh-TW' : 'en-US');
+      if (best) u.voice = best;
+      u.rate = pace();
+      u.onerror = e => { if (run === voice.run && !/interrupted|canceled/.test(e.error)) fail(); };
+      if (n === bits.length - 1) u.onend = () => { if (run === voice.run) playDevice(i + 1); };
+      speechSynthesis.speak(u);
+    });
+  }
+
+  function pause() { if (!voice.on || voice.paused) return; voice.paused = true; if (voice.clip) player.pause(); else halt(); drawVoice(); }
+  function resume() { if (!voice.on || !voice.paused) return; voice.paused = false; if (voice.clip) player.play().catch(() => {}); else playDevice(Math.max(voice.at, 0)); drawVoice(); }
+  // A chapter goes straight on to the next one.
+  function finished() {
+    const next = route.name === 'bible' && B.step(route.b, route.c, 1);
+    if (!next) return hush();
+    halt();
+    voice.next = true;
+    go(bibleHash(next.b, next.c));
+  }
+  function seek(x) {
+    if (voice.clip) { player.currentTime = x * voice.clip.length; drawProgress(); return; }
+    const i = Math.min(voice.parts.length - 1, Math.floor(x * voice.parts.length));
+    halt();
+    if (voice.paused) { setPart(i); drawProgress(); } else playDevice(i);
+  }
+  function setPart(i) { if (i === voice.at) return; voice.at = i; follow(); drawProgress(); }
+
+  // Marks what is being read, and keeps it in view unless the reader has scrolled somewhere else.
+  const partRow = i => route.name === 'story' ? $(`[data-say="${i}"]`, app) : i < 1 ? null : app.querySelectorAll('.scripture .vrow')[i - 1]?.firstElementChild;
+  function follow() {
+    const old = $('.saying', app), el = voice.on && voice.where === place() ? partRow(voice.at) : null;
+    if (old === el) return;
+    const seen = r => r.bottom > 60 && r.top < window.innerHeight;
+    const keep = !old || seen(old.getBoundingClientRect());
+    old?.classList.remove('saying');
+    if (!el) return;
+    el.classList.add('saying');
+    const r = el.getBoundingClientRect(), low = (voiceBar.hidden ? dock : voiceBar).getBoundingClientRect().top - 16;
+    if (keep && !picked.size && !sheet.open && (r.bottom > low || r.top < 70) && !/^(TEXTAREA|INPUT)$/.test(document.activeElement?.tagName)) window.scrollBy({ top: r.top - 110, behavior: 'smooth' });
+  }
+
+  const voiceBar = $('#voice');
+  function drawProgress() {
+    const bar = $('#voiceSeek');
+    if (!bar) return;
+    const share = voice.clip ? (player.onloadedmetadata ? voice.clip.times[Math.max(voice.at, 0)] : player.currentTime) / voice.clip.length : Math.max(voice.at, 0) / voice.parts.length;
+    if (document.activeElement !== bar || !bar.dataset.held) bar.value = Math.round(share * 1000);
+    bar.style.setProperty('--done', `${bar.value / 10}%`);
+    $('.time', voiceBar).textContent = voice.clip ? clock(Math.max(0, voice.clip.length * (1 - share))) : '';
+  }
+  function drawVoice() {
+    voiceBar.hidden = !voice.on;
+    document.body.classList.toggle('listening', voice.on);
+    const b = $('[data-action="listen"]', app);
+    if (b) b.innerHTML = listenLabel();
+    if ('mediaSession' in navigator) navigator.mediaSession.playbackState = !voice.on ? 'none' : voice.paused ? 'paused' : 'playing';
+    if (!voice.on) { voiceBar.innerHTML = ''; return; }
+    voiceBar.innerHTML = `<button type="button" class="go" data-action="playPause" aria-label="${t(voice.paused ? 'Play' : 'Pause')}">${icon(voice.paused ? 'play' : 'pause')}</button>
+      <div class="grow"><div class="line"><b class="clip">${esc(voice.title)}</b><span class="time"></span></div><input id="voiceSeek" type="range" min="0" max="1000" value="0" aria-label="${t('Position')}" /></div>
+      <button type="button" class="pace" data-action="pace" aria-label="${t('Reading speed')}">${pace()}×</button>
+      <button type="button" data-action="hush" aria-label="${t('Stop')}">${icon('close')}</button>`;
+    drawProgress();
+  }
+  voiceBar.addEventListener('input', e => { e.target.dataset.held = '1'; e.target.style.setProperty('--done', `${e.target.value / 10}%`); });
+  voiceBar.addEventListener('change', e => { delete e.target.dataset.held; seek(e.target.value / 1000); });
+  const listenLabel = () => {
+    const mine = voice.on && voice.where === place();
+    return route.name === 'bible' ? icon(mine && !voice.paused ? 'pause' : 'play') : `${icon(mine && !voice.paused ? 'pause' : 'play')} ${t(mine ? voice.paused ? 'Continue' : 'Pause' : 'Listen')}`;
+  };
+  // After the page changes: go on with the next chapter, or stop.
+  function voiceMoved() {
+    if (voice.next) {
+      if (route.name === 'bible' && B.ready(state.trans, route.b)) { voice.next = false; const held = voice.paused; listen(); if (held) pause(); }
+      else if (route.name !== 'bible' || failed) { voice.next = false; hush(); }
+    } else if (voice.on && voice.where !== place()) hush();
   }
 
   /* ---------- sheets ---------- */
@@ -776,7 +934,7 @@
 
   /* ---------- me ---------- */
   const offline = { saved: new Set(), busy: '', percent: 0 };
-  const DOWNLOADS = () => zh() ? [VERSIONS[2], VERSIONS[0], VERSIONS[1]] : [VERSIONS[0], VERSIONS[2], VERSIONS[1]];
+  const DOWNLOADS = () => zh() ? [VERSIONS[1], VERSIONS[0]] : VERSIONS;
   const offlineRows = () => DOWNLOADS().map(([id, short, full]) => `<div class="setting"><div class="grow"><span>${id === 'cuv' ? zh() ? '和合本' : 'Chinese Bible (和合本)' : full}</span></div>${
     offline.saved.has(id) ? `<p class="ready">${icon('check')} ${t('Ready')}</p>`
     : `<button type="button" class="btn small" data-action="offline" data-value="${id}" aria-label="${t('Download the {name}', { name: short })}" ${offline.busy ? 'disabled' : ''}>${offline.busy === id ? t('Downloading… {n}%', { n: offline.percent }) : t('Download')}</button>`}</div>`).join('');
@@ -819,7 +977,8 @@
       <details class="card about">
         <summary>${t('About Cedar')} ${icon('chev')}</summary>
         <div class="more stack">
-          <p class="sub">${t('Bible text: Berean Standard Bible, King James Version and Chinese Union Version, all public domain.')}</p>
+          <p class="sub">${t('Bible text: Berean Standard Bible and Chinese Union Version, both public domain.')}</p>
+          <p class="sub">${t('The reading voice is computer-made, with Kokoro.')}</p>
           <p class="sub">${t('Related verses:')} <a target="_blank" rel="noopener" href="https://www.openbible.info/labs/cross-references/">OpenBible.info</a> (CC BY)</p>
         </div>
       </details>
@@ -895,6 +1054,7 @@
     if (open && $('details', app)) $('details', app).open = true;
     renderDock();
     if (keepScroll) window.scrollTo(0, y);
+    if (voice.on && voice.where === place()) { const el = partRow(voice.at); el?.classList.add('saying'); }
   }
 
   // Work a screen needs once it is showing.
@@ -913,6 +1073,7 @@
     route = parse();
     picked.clear();
     failed = false;
+    if (!voice.next || route.name !== 'bible') { voice.next = false; voice.where === place() || hush(); }
     flash = back ? [] : route.vs || [];
     render(false);
     app.classList.remove('enter');
@@ -971,6 +1132,7 @@
     const top = route.name === 'bible' && [...app.querySelectorAll('.v[data-v]')].find(el => el.getBoundingClientRect().bottom > 80);
     const offset = top && top.getBoundingClientRect().top;
     const [b, c] = [route.b, route.c];
+    if (v !== state.trans && route.name === 'bible') hush();
     if (route.name === 'bible') await B.load(v, b).catch(() => {});
     state.trans = v;
     write('Cedar_trans', v);
@@ -991,10 +1153,21 @@
       do { s = STORIES[Math.floor(Math.random() * STORIES.length)]; } while (s.id === route.arg);
       go('#/story/' + s.id);
     },
+    listen: () => { if (!voice.on || voice.where !== place()) listen(); else if (voice.paused) resume(); else pause(); },
+    listenHere: () => { const first = Math.min(...picked), i = [...app.querySelectorAll('.scripture .vrow')].findIndex(r => { const d = r.firstElementChild.dataset; return first >= +d.v && first <= +d.end; }); clearPicked(); listen(i + 1); },
+    playPause: () => voice.paused ? resume() : pause(),
+    pace: () => {
+      write('Cedar_pace', PACES[(PACES.indexOf(String(pace())) + 1) % PACES.length]);
+      if (voice.clip) player.defaultPlaybackRate = player.playbackRate = pace();
+      else if (!voice.paused) { const at = voice.at; halt(); playDevice(Math.max(at, 0)); }
+      $('.pace', voiceBar).textContent = pace() + '×';
+    },
+    hush,
     filter: v => { state.filter = v; const x = $('.chips').scrollLeft; render(); $('.chips').scrollLeft = x; },
     trans: setVersion,
     lang: async v => {
       if (v === state.lang) return;
+      hush();
       state.lang = v;
       write('Cedar_lang', v);
       await loadLanguage();

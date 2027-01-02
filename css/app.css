@@ -244,7 +244,7 @@ textarea.big { min-height: 48dvh; }
 .dot[aria-pressed="true"]::before { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--accent); }
 .dock .x { width: 40px; height: 44px; color: var(--muted); }
 .dock .x svg { width: 18px; height: 18px; }
-.selacts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.selacts { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 .dock .selacts button { width: auto; height: 54px; border-radius: 18px; background: var(--soft); gap: 2px; align-content: center; font-size: .72rem; font-weight: 600; }
 
 #sheet.tall { height: 88dvh; }
@@ -271,3 +271,35 @@ textarea.big { min-height: 48dvh; }
 .family a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: .92rem; font-weight: 600; text-decoration: none; }
 .family svg { width: 18px; height: 18px; }
 .sheetbody .pair { margin-top: 14px; }
+
+/* Reading aloud */
+.btn.listen { margin: 16px 0 0 4px; background: var(--accent-soft); color: var(--accent); }
+.listen svg, .ear svg, .voicebar svg { width: 20px; height: 20px; }
+.readbar .right { display: flex; gap: 8px; }
+.readbar .ear { width: 46px; padding: 0; color: var(--accent); }
+.readbar .ear svg { width: 18px; height: 18px; }
+.voicebar { position: fixed; z-index: 19; left: 50%; transform: translateX(-50%); bottom: calc(var(--dock-b) + 76px); width: min(calc(100% - 24px), 440px); display: flex; align-items: center; gap: 8px; padding: 7px; border-radius: 30px; background: var(--glass); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); border: 1px solid var(--line); box-shadow: var(--shadow); }
+.voicebar[hidden] { display: none; }
+.voicebar button { flex-shrink: 0; min-width: 44px; height: 44px; border-radius: 22px; display: grid; place-items: center; color: var(--muted); font-weight: 700; font-size: .85rem; }
+.voicebar .go { background: var(--accent); color: var(--on-accent); }
+.voicebar .grow { min-width: 0; }
+.voicebar .line { display: flex; justify-content: space-between; gap: 8px; font-size: .85rem; line-height: 1.3; }
+.voicebar .time { color: var(--muted); font-variant-numeric: tabular-nums; }
+.voicebar input { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 20px; margin: 0; padding: 0; background: none; border: 0; cursor: pointer; }
+.voicebar input::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--accent) var(--done, 0%), var(--soft) var(--done, 0%)); }
+.voicebar input::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -5px; border-radius: 50%; background: var(--accent); }
+.voicebar input::-moz-range-track { height: 4px; border-radius: 2px; background: var(--soft); }
+.voicebar input::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--accent); }
+.voicebar input::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--accent); }
+.listening #app { padding-bottom: calc(var(--dock-b) + 170px); }
+.listening .toast { bottom: calc(var(--dock-b) + 150px); }
+.choosing ~ .voicebar { display: none; }
+[data-say] { border-radius: 14px; transition: background-color .3s, box-shadow .3s; }
+.saying:not(.card) { background: var(--accent-soft); box-shadow: 0 0 0 7px var(--accent-soft); }
+.v.saying { box-shadow: none; }
+.beats li.saying { box-shadow: none; }
+.card.saying { box-shadow: inset 0 0 0 2px var(--accent); }
+.readbar .btn { white-space: nowrap; }
+.readbar > .btn { min-width: 0; flex-shrink: 1; }
+.readbar > .btn .clip { min-width: 0; }
+.readbar .right { flex-shrink: 0; }

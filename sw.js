@@ -1,9 +1,9 @@
 // Raise V here and every ?v= in index.html together when any file changes.
-const V = 13;
+const V = 14;
 const CACHE = `cedar-v${V}`;
 const BIBLE = 'cedar-bible-1'; // Same name in js/bible.js. Kept between app updates.
 const ASSETS = ['./', `manifest.webmanifest?v=${V}`, 'icons/icon.svg', `icons/home-180.png?v=${V}`,
-  ...['css/app.css', 'js/config.js', 'js/i18n.js', 'js/bible.js', 'js/book.js', 'js/verses.js', 'js/stories.js', 'js/stories-zh.js', 'js/firebase-config.js', 'js/auth.js', 'js/app.js'].map(f => `${f}?v=${V}`)];
+  ...['css/app.css', 'js/config.js', 'js/i18n.js', 'js/bible.js', 'js/book.js', 'js/verses.js', 'js/stories.js', 'js/speech.js', 'js/voice.js', 'js/stories-zh.js', 'js/firebase-config.js', 'js/auth.js', 'js/app.js'].map(f => `${f}?v=${V}`)];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
@@ -12,6 +12,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
     .then(keys => Promise.all(keys.filter(k => k.startsWith('cedar-') && k !== CACHE && k !== BIBLE).map(k => caches.delete(k))))
+    .then(() => caches.open(BIBLE)).then(async c => { for (const r of await c.keys()) if (r.url.includes('/data/kjv/')) await c.delete(r); }) // The KJV was removed in version 14.
     .then(() => self.clients.claim()));
 });
 
@@ -37,6 +38,7 @@ async function page(request) {
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin || !url.href.startsWith(registration.scope)) return;
+  if (url.href.startsWith(registration.scope + 'audio/')) return; // Safari asks for sound in pieces, which only the server can answer.
   if (e.request.mode === 'navigate') e.respondWith(page(e.request));
   else e.respondWith(cacheFirst(url.href.startsWith(registration.scope + 'data/') ? BIBLE : CACHE, e.request));
 });
