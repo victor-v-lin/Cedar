@@ -1,5 +1,5 @@
 // Raise V here and every ?v= in index.html together when any file changes.
-const V = 15;
+const V = 16;
 const CACHE = `cedar-v${V}`;
 const BIBLE = 'cedar-bible-1'; // Same name in js/bible.js. Kept between app updates.
 const ASSETS = ['./', `manifest.webmanifest?v=${V}`, 'icons/icon.svg', `icons/home-180.png?v=${V}`,
