@@ -134,7 +134,7 @@
     const el = $('#syncState');
     if (el) el.innerHTML = syncLine();
   }
-  const syncLine = () => sync.status === 'ok' ? `<span class="ready">${icon('check')} ${t(SYNC_TEXT.ok)}</span>` : `<span class="sub">${t(SYNC_TEXT[sync.status] || SYNC_TEXT.busy)}</span>`;
+  const syncLine = () => VLock.status() ? `<span class="sub">${VLock.status()}</span>` : sync.status === 'ok' ? `<span class="ready">${icon('check')} ${VLock.done()}</span>` : `<span class="sub">${t(SYNC_TEXT[sync.status] || SYNC_TEXT.busy)}</span>`;
   function queueSync(wait = 1500) {
     if (!auth.user) return;
     clearTimeout(sync.timer);
@@ -142,7 +142,7 @@
   }
 
   async function syncNow() {
-    if (!auth.user) return;
+    if (!auth.user || !VLock.isOpen) return;
     clearTimeout(sync.timer);
     if (sync.busy) { sync.again = true; return; }
     sync.busy = true;
@@ -352,7 +352,7 @@
     const body = u ? `
         <div class="author">${avatar(u.name || u.email, u.photo)}<span><b class="clip">${esc(u.name || u.email)}</b>${u.name ? `<span class="sub clip">${esc(u.email)}</span>` : ''}</span></div>
         <p id="syncState" role="status">${syncLine()}</p>
-        <button type="button" class="btn wide" data-action="signOut">${t('Sign out')}</button>`
+        ${VLock.html()}<button type="button" class="btn wide" data-action="signOut">${t('Sign out')}</button>${VLock.removeHtml()}`
       : auth.status === 'loading' ? `<p class="sub">${t('Checking your account…')}</p>`
       : auth.status === 'offline' ? `<p class="sub">${t('Connect to the internet to sign in.')}</p><button type="button" class="btn wide" data-action="retryAuth">${t('Try again')}</button>`
       : `<p class="sub">${t('Keeps your notes, highlights and progress on all your devices. The same account works in the other vLin Labs apps.')}</p><a class="btn primary wide" href="#/signin">${t('Sign in or create account')}</a>`;
@@ -379,6 +379,7 @@
         <p id="authError" class="error" role="alert"></p>
         <button type="submit" class="btn primary wide">${t(button)}</button>
       </form>
+      <p class="sub" style="text-align:center;margin-top:14px"><a href="privacy.html">${zh() ? '隱私權政策' : 'Privacy policy'}</a></p>
       <div class="swaps">${m === 'in' ? swap('up', 'New here? Create an account') + swap('reset', 'Forgot password?') : swap('in', 'Back to sign in')}</div>`;
   }
 
@@ -976,8 +977,9 @@
       <a class="row" target="_blank" rel="noopener" href="${LABS.url}">${appIcon(LABS)}<span class="grow"><b>vLin Labs</b><span class="sub">${t('See all our apps')}</span></span>${icon('out')}</a>
       <h2>${t('Your data')}</h2>
       <section class="card stack">
-        <p class="sub">${t(signedIn ? 'Your progress, highlights and notes are saved to your account and follow you to any device where you sign in.' : auth.enabled ? 'Your progress, highlights and notes stay on this device. Sign in to keep them in your account, or back them up so you don’t lose them.' : 'Your progress, highlights and notes stay on this device. Back them up so you don’t lose them.')}</p>
+        <p class="sub">${signedIn ? VLock.isOpen ? zh() ? '你的進度、重點和筆記會先在這部裝置上鎖，再存到你的帳號，只有你能看到。' : 'Your progress, highlights and notes are locked on this device before they’re saved to your account, so only you can read them.' : zh() ? '你的進度、重點和筆記都在這部裝置上。' : 'Your progress, highlights and notes are on this device.' : t(auth.enabled ? 'Your progress, highlights and notes stay on this device. Sign in to keep them in your account, or back them up so you don’t lose them.' : 'Your progress, highlights and notes stay on this device. Back them up so you don’t lose them.')}</p>
         <button type="button" class="btn wide" data-action="export">${t('Save a backup')}</button>
+        ${VLock.privacyHtml()}
         <label class="btn wide">${t('Restore a backup')}<input id="import" type="file" accept="application/json,.json" hidden /></label>
         <button type="button" class="btn danger wide" data-action="reset">${t('Erase progress and notes')}</button>
       </section>
@@ -1270,7 +1272,7 @@
     authMode: v => { form.email = $('#authEmail').value; form.mode = v; render(false); },
     retryAuth: () => { auth.status = 'loading'; render(); auth.load(); },
     google: () => authStep(auth.google),
-    signOut: () => authStep(async () => { await Promise.race([syncNow(), new Promise(r => setTimeout(r, 4000))]); return auth.signOut(); }, () => toast(t('Signed out. A copy stays on this device.'))),
+    signOut: async () => await VLock.leave() && authStep(async () => { await Promise.race([syncNow(), new Promise(r => setTimeout(r, 4000))]); return auth.signOut(); }, () => toast(t('Signed out. A copy stays on this device.'))),
 
     // Notes and data
     newNote: () => {
@@ -1353,10 +1355,13 @@
     } else authStep(() => (form.mode === 'up' ? auth.signUp : auth.signIn)(form.email, password));
   });
 
+  VLock.onchange = () => { if (auth.user) syncNow(); if (route.name === 'me') { const y = window.scrollY; render(); window.scrollTo(0, y); } };
+  VLock.onleave = () => { clearTimeout(sync.timer); auth.user = null; };
   // Fires once Firebase knows who is signed in, and again on every sign-in or sign-out.
   window.addEventListener('cedar-auth', () => {
     if (auth.status === 'ready') {
       VNotify.user(auth.user && { uid: auth.user.uid, token: auth.token });
+      VLock.user(auth.user && { uid: auth.user.uid, email: auth.user.email, name: auth.user.name, verified: auth.user.verified, token: auth.token });
       signedIn = Boolean(auth.user);
       if (signedIn) write('Cedar_signed', '1'); else { forget('Cedar_signed'); clearTimeout(sync.timer); sync.status = ''; }
       if (signedIn) { switchOwner(auth.user.uid); syncNow(); }
